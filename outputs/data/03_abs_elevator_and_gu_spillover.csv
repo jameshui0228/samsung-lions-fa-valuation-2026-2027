@@ -1,4 +1,7 @@
 ﻿section,label,rank,metric_primary,metric_secondary,delta_or_note
+ABS_League_P12_Mechanism,Jump >= +10cm (N=3963),,23.97,42.42,TooLow% p=0.000032 | Ball% p=0.000249
+ABS_League_P12_Mechanism,Flat +-3cm (N=125553),,21.32,39.41,Baseline reference
+ABS_League_P12_Mechanism,Drop <= -10cm (N=1949),,18.01,40.69,Opposite directional symmetry check
 ABS_Elevator_10Teams,삼성,1,6.76,4.83,pct_12cm_jump (%) | mean_abs_sz_top_jump (cm)
 ABS_Elevator_10Teams,SSG,2,1.59,3.75,pct_12cm_jump (%) | mean_abs_sz_top_jump (cm)
 ABS_Elevator_10Teams,롯데,3,1.04,3.81,pct_12cm_jump (%) | mean_abs_sz_top_jump (cm)

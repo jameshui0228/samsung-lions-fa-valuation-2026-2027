@@ -215,7 +215,7 @@ def build_fig1():
 def build_fig2():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 5.0), gridspec_kw={"wspace": 0.24})
 
-    # (a) 125 KBO Batters 10D PCA
+    # (a) 125 KBO Batters 8D Repeatable Skill PCA (72.1% var explained)
     clean_ax(ax1, "both")
     bv = data["pca_batters"]["var_exp"]
     bpts_list = data["pca_batters"]["points"]
@@ -223,7 +223,7 @@ def build_fig2():
 
     bx = np.array([r["pc1"] for r in bpts_list])
     by = np.array([r["pc2"] for r in bpts_list])
-    xx, yy = np.mgrid[-6.2:5.0:100j, -3.6:5.2:100j]
+    xx, yy = np.mgrid[-5.6:4.4:100j, -4.2:4.2:100j]
     kde_b = gaussian_kde(np.vstack([bx, by]), bw_method=0.45)
     zz = kde_b(np.vstack([xx.ravel(), yy.ravel()])).reshape(xx.shape)
     ax1.contour(xx, yy, zz, levels=5, colors="#CBD5E1", linewidths=0.8, alpha=0.85, zorder=1)
@@ -232,17 +232,16 @@ def build_fig2():
     ax1.axvline(0, color="#CBD5E1", lw=0.8, zorder=1)
 
     gu = bpts["구자욱"]
-    clones_b = ["송성문", "로하스", "디아즈", "오스틴"]
+    clones_b = ["로하스", "디아즈", "송성문", "오스틴"]
     for cn in clones_b:
         cp = bpts[cn]
-        ax1.plot([gu["pc1"], cp["pc1"]], [gu["pc2"], cp["pc2"]], color=BLUE, ls="--", lw=1.0, alpha=0.55, zorder=2)
+        ax1.plot([gu["pc1"], cp["pc1"]], [gu["pc2"], cp["pc2"]], color=BLUE, ls="--", lw=1.0, alpha=0.58, zorder=2)
 
-    special_b = {"구자욱", "송성문", "로하스", "디아즈", "오스틴", "김지찬", "김성윤", "김도영", "안현민"}
+    special_b = {"구자욱", "로하스", "디아즈", "송성문", "오스틴", "김지찬", "김성윤", "김도영", "안현민"}
     bg_b = [r for r in bpts_list if r["name"] not in special_b]
     ax1.scatter([r["pc1"] for r in bg_b], [r["pc2"] for r in bg_b], s=26, color="#CBD5E1", edgecolors="#FFFFFF", linewidths=0.5, zorder=3)
 
-    # Highlighted batters
-    for nm in ["송성문", "로하스", "오스틴"]:
+    for nm in ["로하스", "송성문", "오스틴"]:
         r = bpts[nm]
         ax1.scatter(r["pc1"], r["pc2"], s=44, color=NAVY, edgecolors="#FFFFFF", linewidths=0.9, zorder=5)
     for nm in ["디아즈", "김지찬", "김성윤"]:
@@ -254,35 +253,35 @@ def build_fig2():
     ax1.scatter(gu["pc1"], gu["pc2"], s=92, color=BLUE, edgecolors="#FFFFFF", linewidths=1.3, zorder=6)
 
     offsets_b = {
-        "구자욱": (-0.22, 0.58, "right", BLUE, "bold", "구자욱 (#18/125)"),
-        "오스틴": (0.28, -0.02, "left", NAVY, "normal", "오스틴"),
-        "로하스": (-0.25, -0.22, "right", NAVY, "normal", "로하스"),
-        "송성문": (0.24, -0.05, "left", NAVY, "normal", "송성문"),
-        "디아즈": (-0.24, -0.25, "right", BRICK, "bold", "디아즈"),
-        "김성윤": (0.22, 0.22, "left", BRICK, "bold", "김성윤"),
-        "김지찬": (-0.20, -0.45, "right", BRICK, "bold", "김지찬"),
-        "김도영": (-0.25, -0.20, "right", SLATE, "normal", "김도영"),
-        "안현민": (0.22, 0.05, "left", SLATE, "normal", "안현민"),
+        "구자욱": (0.24, 0.14, "left", BLUE, "bold", "구자욱 (#21/125)"),
+        "오스틴": (-0.24, 0.22, "right", NAVY, "normal", "오스틴"),
+        "로하스": (-0.24, -0.10, "right", NAVY, "normal", "로하스"),
+        "송성문": (0.22, -0.04, "left", NAVY, "normal", "송성문"),
+        "디아즈": (-0.24, -0.15, "right", BRICK, "bold", "디아즈"),
+        "김성윤": (0.00, -0.38, "center", BRICK, "bold", "김성윤"),
+        "김지찬": (0.00, 0.34, "center", BRICK, "bold", "김지찬"),
+        "김도영": (-0.22, 0.15, "right", SLATE, "normal", "김도영"),
+        "안현민": (0.24, 0.04, "left", SLATE, "normal", "안현민"),
     }
     for nm, (dx, dy, ha, col, fw, txt) in offsets_b.items():
         r = bpts[nm]
-        ax1.text(r["pc1"] + dx, r["pc2"] + dy, txt, ha=ha, va="center", fontsize=8.3 if nm != "구자욱" else 8.8, fontweight=fw, color=col, zorder=7)
+        ax1.text(r["pc1"] + dx, r["pc2"] + dy, txt, ha=ha, va="center", fontsize=8.3 if nm != "구자욱" else 8.7, fontweight=fw, color=col, zorder=7)
 
-    ax1.set_title(f"(a) KBO 타자 125명 10차원 PCA ({bv[0]+bv[1]:.1f}% 설명)", loc="left", fontsize=10.5, fontweight="bold", pad=10)
-    ax1.set_xlabel(f"← 장타·장신 (PC1 {bv[0]:.1f}%) · 콘택트·단신 →", fontsize=8.6, color=SLATE)
-    ax1.set_ylabel(f"생산성·선구안 ↑ (PC2 {bv[1]:.1f}%)", fontsize=8.6, color=SLATE)
-    ax1.set_xlim(-5.8, 4.9)
-    ax1.set_ylim(-3.5, 5.1)
+    ax1.set_title(f"(a) KBO 타자 125명 8차원 스킬 PCA ({bv[0]+bv[1]:.1f}% 설명)", loc="left", fontsize=10.3, fontweight="bold", pad=10)
+    ax1.set_xlabel(f"← 장타·장신 (PC1 {bv[0]:.1f}%) · 콘택트·단신 →", fontsize=8.5, color=SLATE)
+    ax1.set_ylabel(f"선구안·생산성 ↑ (PC2 {bv[1]:.1f}%)", fontsize=8.5, color=SLATE)
+    ax1.set_xlim(-5.5, 4.35)
+    ax1.set_ylim(-4.1, 4.15)
 
-    # (b) 69 KBO Starters 14D PCA — Domestic vs Foreign Visual Contrast
+    # (b) 68 KBO Starters 10D Skill+Command PCA (69.9% var explained) — Domestic vs Foreign
     clean_ax(ax2, "both")
     sv = data["pca_starters"]["var_exp"]
-    spts_list = [r for r in data["pca_starters"]["points"] if r["name"] != "고영표"]
+    spts_list = data["pca_starters"]["points"]
     spts = {r["name"]: r for r in spts_list}
 
     sx = np.array([r["pc1"] for r in spts_list])
     sy = np.array([r["pc2"] for r in spts_list])
-    xx2, yy2 = np.mgrid[-3.9:4.5:100j, -2.9:3.7:100j]
+    xx2, yy2 = np.mgrid[-4.2:6.2:100j, -6.5:4.5:100j]
     kde_s = gaussian_kde(np.vstack([sx, sy]), bw_method=0.48)
     zz2 = kde_s(np.vstack([xx2.ravel(), yy2.ravel()])).reshape(xx2.shape)
     ax2.contour(xx2, yy2, zz2, levels=5, colors="#CBD5E1", linewidths=0.8, alpha=0.85, zorder=1)
@@ -291,7 +290,7 @@ def build_fig2():
     ax2.axvline(0, color="#CBD5E1", lw=0.8, zorder=1)
 
     wt = spts["원태인"]
-    clones_s = ["에르난데스", "양현종", "윌커슨", "최원태", "레예스"]
+    clones_s = ["레예스", "켈리", "류현진", "로건", "구창모", "후라도"]
     for cn in clones_s:
         cp = spts[cn]
         ax2.plot([wt["pc1"], cp["pc1"]], [wt["pc2"], cp["pc2"]], color=BLUE, ls="--", lw=1.0, alpha=0.55, zorder=2)
@@ -306,33 +305,36 @@ def build_fig2():
     ax2.scatter(wt["pc1"], wt["pc2"], s=96, marker="o", color=BLUE, edgecolors="#FFFFFF", linewidths=1.3, label="원태인", zorder=6)
 
     offsets_s = {
-        "원태인": (0.20, 0.32, "left", BLUE, "bold", "원태인 (터널링 3.47cm)"),
-        "에르난데스": (-0.18, -0.26, "right", "#8A530D", "normal", "에르난데스"),
-        "윌커슨": (-0.18, 0.22, "right", "#8A530D", "normal", "윌커슨"),
-        "레예스": (0.02, -0.34, "center", "#8A530D", "normal", "레예스"),
-        "후라도": (0.20, 0.08, "left", "#8A530D", "normal", "후라도"),
-        "폰세": (-0.18, 0.20, "right", "#8A530D", "normal", "폰세"),
-        "네일": (0.05, 0.28, "center", "#8A530D", "normal", "네일"),
-        "양현종": (-0.20, -0.22, "right", NAVY, "bold", "양현종"),
-        "최원태": (0.20, -0.18, "left", NAVY, "bold", "최원태"),
-        "곽빈": (-0.18, -0.05, "right", SLATE, "normal", "곽빈"),
+        "원태인": (-0.28, -0.02, "right", BLUE, "bold", "원태인 (터널링 3.47cm)"),
+        "레예스": (0.28, -0.10, "left", "#8A530D", "normal", "레예스"),
+        "켈리": (-0.24, 0.20, "right", "#8A530D", "normal", "켈리"),
+        "류현진": (-0.12, 0.44, "center", NAVY, "bold", "류현진"),
+        "로건": (0.18, -0.34, "left", "#8A530D", "normal", "로건"),
+        "구창모": (-0.28, -0.32, "right", NAVY, "bold", "구창모"),
+        "후라도": (0.24, -0.02, "left", "#8A530D", "normal", "후라도"),
+        "톨허스트": (0.28, 0.08, "left", "#8A530D", "normal", "톨허스트"),
+        "폰세": (-0.20, 0.34, "right", "#8A530D", "normal", "폰세"),
+        "네일": (0.24, -0.04, "left", "#8A530D", "normal", "네일"),
+        "곽빈": (0.22, -0.10, "left", SLATE, "normal", "곽빈"),
     }
     for nm, (dx, dy, ha, col, fw, txt) in offsets_s.items():
+        if nm not in spts:
+            continue
         r = spts[nm]
-        ax2.text(r["pc1"] + dx, r["pc2"] + dy, txt, ha=ha, va="center", fontsize=8.2 if nm != "원태인" else 8.7, fontweight=fw, color=col, zorder=7)
+        ax2.text(r["pc1"] + dx, r["pc2"] + dy, txt, ha=ha, va="center", fontsize=8.1 if nm != "원태인" else 8.6, fontweight=fw, color=col, zorder=7)
 
-    ax2.set_title(f"(b) KBO 선발 69명 14차원 PCA ({sv[0]+sv[1]:.1f}% 설명)", loc="left", fontsize=10.5, fontweight="bold", pad=10)
-    ax2.set_xlabel(f"← 강속구·포심형 (PC1 {sv[0]:.1f}%) · 제구·변화구형 →", fontsize=8.6, color=SLATE)
-    ax2.set_ylabel(f"커맨드·이닝효율 ↑ (PC2 {sv[1]:.1f}%)", fontsize=8.6, color=SLATE)
-    ax2.set_xlim(-3.8, 4.4)
-    ax2.set_ylim(-2.8, 3.6)
+    ax2.set_title("(b) KBO 선발 68명 10차원 투구 역량 PCA (69.9% 설명)", loc="left", fontsize=10.3, fontweight="bold", pad=10)
+    ax2.set_xlabel(f"구위·탈삼진 → (PC1 {sv[0]:.1f}%)", fontsize=8.5, color=SLATE)
+    ax2.set_ylabel(f"커맨드·제구 ↑ (PC2 {sv[1]:.1f}%)", fontsize=8.5, color=SLATE)
+    ax2.set_xlim(-4.1, 6.1)
+    ax2.set_ylim(-5.6, 4.1)
     ax2.legend(frameon=False, loc="lower right", fontsize=8.2, handletextpad=0.4)
 
-    fig.suptitle("고차원 벡터 임베딩으로 본 대체 불가능성 (2024–2026 ABS 시대)",
+    fig.suptitle("고차원 스킬 벡터 임베딩과 대체 불가능성 (2024–2026 ABS 시대)",
                  x=0.06, y=1.045, ha="left", fontsize=13.4, fontweight="bold", color="#111827")
-    fig.text(0.06, 0.975, "점선은 유클리드 최근접 이웃(클론). 구자욱은 타자 상위 14.4%(3-NN 2.41), 원태인은 최근접 클론 7명 중 5명이 외국인 선발이다.",
-             ha="left", fontsize=9.2, color=SLATE)
-    fig.text(0.06, -0.02, "주: 등고선은 2D KDE 리그 밀도. 선발 PCA는 언더핸드 극단 특이치(고영표, 유니크니스 1위)를 제외하고 확대 표시.",
+    fig.text(0.06, 0.975, f"클론 거리는 8D·10D 원본 공간(분산 100%) 기준이며 2D 투영 거리 보존도는 타자 r={data['pca_batters']['dist_r']:.2f} · 선발 r={data['pca_starters']['dist_r']:.2f}이다.",
+             ha="left", fontsize=9.1, color=SLATE)
+    fig.text(0.06, -0.02, "주: 등고선은 2D KDE 밀도. 타자는 노이즈 BABIP를 제외한 8개 스킬 지표, 선발은 언더핸드 특이치(고영표) 제외 68명의 10개 연속 역량 지표 기반.",
              ha="left", fontsize=8.0, color="#94A3B8")
     save_fig(fig, "fig2_vector_embedding_uniqueness")
 
@@ -359,11 +361,13 @@ def build_fig3():
                  fontweight="bold" if t == "삼성" else "normal",
                  color=BLUE if t == "삼성" else SLATE)
 
-    # Plain understated note in empty lower-right quadrant (no AI box!)
-    ax1.text(2.45, 2.85, "김지찬·김성윤(47cm) → 구자욱·디아즈(55cm)", fontsize=8.2, fontweight="bold", color=NAVY)
-    ax1.text(2.45, 2.05, "2023 인간심판: 초·2구 볼 37.6% · 볼넷 7.1%", fontsize=7.9, color=SLATE)
-    ax1.text(2.45, 1.30, "2024–26 ABS: 초·2구 볼 43.5% · 볼넷 12.6%", fontsize=8.0, fontweight="bold", color=BRICK)
-    ax1.text(2.45, 0.55, "(타 선수 뒤 10.1% 대비 +2.5%p, p=0.089)", fontsize=7.6, color=SLATE)
+    # Plain understated note in empty lower-right quadrant — 2-stage league proof + Samsung benefit
+    lp = data["abs_elevator"]["league_p12"]
+    ax1.text(2.15, 3.15, "KBO 전체 초·2구 검증 (2024–26, 동일 투수)", fontsize=8.1, fontweight="bold", color=NAVY)
+    ax1.text(2.15, 2.38, f"• 존 +10cm 급상승: 낮은 볼 {lp['up_10cm']['too_low_pct']:.1f}% (평탄 {lp['flat_3cm']['too_low_pct']:.1f}%)", fontsize=7.8, fontweight="bold", color=BRICK)
+    ax1.text(2.15, 1.65, f"• 존 -10cm 급하강: 낮은 볼 {lp['down_10cm']['too_low_pct']:.1f}% (p=0.00003)", fontsize=7.8, color=SLATE)
+    ax1.text(2.15, 0.88, f"• 전체 볼: {lp['up_10cm']['ball_pct']:.1f}% vs {lp['flat_3cm']['ball_pct']:.1f}% (p=0.00025)", fontsize=7.8, color=SLATE)
+    ax1.text(2.15, 0.12, "→ 삼성 구자욱·디아즈(단신 뒤): 볼넷 7.1%→12.6%", fontsize=7.8, fontweight="bold", color=BLUE)
 
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(teams)

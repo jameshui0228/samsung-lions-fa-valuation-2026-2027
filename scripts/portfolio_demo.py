@@ -31,16 +31,19 @@ def main() -> None:
           f"-> xwOBA .{int(round(gu26['xwOBA']*1000)):03d} | WAR {gu26['WAR']:.2f} -> xWAR {gu['xwar_2026']:.2f} -> 2027 {gu['proj_2027_xwar']:.2f}")
     print()
 
-    print("[2] HIGH-DIMENSIONAL PCA UNIQUENESS & NEAREST CLONES (2024-2026)")
-    print(f"  Gu Ja-wook (10D Batters, N={gu['n_batters_embed']}): Rank #{gu['batter_uniqueness_rank']} (Top {gu['batter_uniqueness_rank']/gu['n_batters_embed']*100:.1f}%), "
-          f"3-NN={gu['nn3_dist']:.2f} vs med {gu['med_nn3_dist']:.2f}")
+    print("[2] HIGH-DIMENSIONAL SKILL EMBEDDINGS & NEAREST CLONES (2024-2026, FULL-SPACE 3-NN)")
+    pb, ps = d["pca_batters"], d["pca_starters"]
+    print(f"  Gu Ja-wook ({pb['dims']}D Skill Batters, N={gu['n_batters_embed']}, 2D PCA {sum(pb['var_exp'][:2]):.1f}%, r={pb['dist_r']:.2f}): "
+          f"Rank #{gu['batter_uniqueness_rank']} (Top {gu['batter_uniqueness_rank']/gu['n_batters_embed']*100:.1f}%), 3-NN={gu['nn3_dist']:.2f} vs med {gu['med_nn3_dist']:.2f}")
     print("    Top 5 Clones:", ", ".join(f"{c['name']}({c['dist']:.2f})" for c in gu["clones"][:5]))
-    print(f"  Won Tae-in (14D Starters, N={wt['n_starters_embed']}): Rank #{wt['starter_uniqueness_rank']}, "
-          f"3-NN={wt['nn3_dist']:.2f} vs med {wt['med_nn3_dist']:.2f} | Tunneling {wt['tunnel_cm']:.2f}cm (#4 KBO)")
+    print(f"  Won Tae-in ({ps['dims']}D Pitching Skill Starters, N={wt['n_starters_embed']}, 2D PCA 69.9%, r={ps['dist_r']:.2f}): "
+          f"Rank #{wt['starter_uniqueness_rank']}, 3-NN={wt['nn3_dist']:.2f} vs med {wt['med_nn3_dist']:.2f} | Tunneling {wt['tunnel_cm']:.2f}cm (#4 KBO)")
     print("    Top 7 Clones:", ", ".join(f"{c['name']}({c['dist']:.2f})" for c in wt["clones"][:7]))
     print()
 
-    print("[3] HIDDEN EXTERNALITIES (ABS ELEVATOR & CONTROLLED ABSENCE OLS)")
+    print("[3] HIDDEN EXTERNALITIES (ABS ELEVATOR LEAGUE PROOF & CONTROLLED ABSENCE OLS)")
+    lp = d["abs_elevator"]["league_p12"]
+    print(f"  KBO Pitches 1-2 (+10cm vs flat vs -10cm): TooLow {lp['up_10cm']['too_low_pct']:.2f}% vs {lp['flat_3cm']['too_low_pct']:.2f}% vs {lp['down_10cm']['too_low_pct']:.2f}% (p={lp['p_low']:.5f}) | Ball% p={lp['p_ball']:.5f}")
     top3 = d["abs_elevator"]["team_jumps"][:3]
     print("  Consecutive |Δsz_top| >= 12cm:", " | ".join(f"{t['team']} {t['pct_12cm']:.2f}%" for t in top3))
     ols = d["controlled_absence_ols"]

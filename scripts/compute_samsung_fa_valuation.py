@@ -59,6 +59,7 @@ pbp["heart"] = (pbp["plate_x"].abs() <= 0.50) & (pbp["plate_z"].between(pbp["sz_
 pbp["edge"] = (~pbp["heart"]) & (pbp["plate_x"].abs() <= 0.95) & (pbp["plate_z"].between(pbp["sz_bot"]-0.12, pbp["sz_top"]+0.12))
 pbp["is_swing"] = pbp["pitch_result"].isin(["S", "F", "H", "W"])
 pbp["is_whiff"] = pbp["pitch_result"].isin(["S", "W"])
+pbp["is_csw"] = pbp["pitch_result"].isin(["S", "W", "T"])
 pbp["is_chase"] = (~pbp["in_zone"]) & pbp["is_swing"]
 pbp["bat_team"] = np.where(pbp["inning_topbot"]=="top", pbp["away_team"], pbp["home_team"])
 pbp["pit_team"] = np.where(pbp["inning_topbot"]=="top", pbp["home_team"], pbp["away_team"])
@@ -168,6 +169,18 @@ beta_sp, _, _, _ = np.linalg.lstsq(X_sp, y_sp, rcond=None)
 sp_reg["xERA"] = X_sp @ beta_sp
 sp_reg["era_luck_gap"] = sp_reg["ERA"] - sp_reg["xERA"]
 r2_xera = 1 - np.sum((y_sp - sp_reg["xERA"])**2) / np.sum((y_sp - y_sp.mean())**2)
+# 5-fold cross-validated R² check for xERA
+rng_cv = np.random.default_rng(42)
+idx_cv = rng_cv.permutation(len(sp_reg))
+oof_pred = np.zeros(len(sp_reg))
+folds = np.array_split(idx_cv, 5)
+for fi in range(5):
+    te = folds[fi]
+    tr = np.concatenate([folds[j] for j in range(5) if j != fi])
+    b_cv, _, _, _ = np.linalg.lstsq(X_sp[tr], y_sp[tr], rcond=None)
+    oof_pred[te] = X_sp[te] @ b_cv
+cv_r2_xera = 1 - np.sum((y_sp - oof_pred)**2) / np.sum((y_sp - y_sp.mean())**2)
+print(f"xERA OLS R²={r2_xera:.3f} | 5-Fold CV R²={cv_r2_xera:.3f} (N={len(sp_reg)})")
 # Also verify YoY repeatability of Pitcher BABIP vs Pitching+ / K% / Edge%!
 sp_yoy = sp_reg.sort_values(["p_name", "year"]).copy()
 sp_yoy["next_year"] = sp_yoy.groupby("p_name")["year"].shift(-1)
@@ -340,31 +353,50 @@ for pn, sub in p24_sp.groupby("pitcher_name"):
         "cu_pct": float((sub["pitch_type"]=="CU").mean()),
         "zone_pct": float(sub["in_zone"].mean()), "edge_pct": float(sub["edge"].mean()),
         "whiff_pct": float(sub["is_whiff"].sum()/max(sub["is_swing"].sum(),1)),
+        "csw_pct": float(sub["is_csw"].mean()),
         "k_pct": float(spa["is_so"].mean()), "bb_pct": float(spa["is_bb"].mean()), "hr_pct": float(spa["is_hr"].mean()),
     })
-stf = pd.DataFrame(st_feats).dropna().set_index("name")
-scols = ["v50","ivb","hb","rel_z","sep_cm","ff_pct","sl_pct","ch_pct","si_pct","cu_pct","zone_pct","edge_pct","whiff_pct","bb_pct"]
+ml24 = ml[ml["season"] >= 2024].groupby("name").agg(
+    Stuff_plus=("Stuff_plus", "mean"),
+    Location_plus=("Location_plus", "mean"),
+    Pitching_plus=("Pitching_plus", "mean"),
+).reset_index()
+stf_all = pd.DataFrame(st_feats).merge(ml24, on="name", how="left").dropna(subset=["v50","ivb","zone_pct","edge_pct","whiff_pct","csw_pct","k_pct","bb_pct","Stuff_plus","Location_plus"]).set_index("name")
+# Exclude extreme submarine arm-angle outlier (고영표, >8 SD leverage) so PCA captures true starter continuum cleanly
+stf = stf_all[stf_all.index != "고영표"].copy()
+scols = ["v50","ivb","zone_pct","edge_pct","whiff_pct","csw_pct","k_pct","bb_pct","Stuff_plus","Location_plus"]
 ZS = (stf[scols] - stf[scols].mean()) / stf[scols].std()
-# PCA via SVD for 2D map
+# PCA via SVD for 2D map (orient PC1 positive = Stuff/K, PC2 positive = Command/Location)
 U_s, S_s, Vt_s = np.linalg.svd(ZS.values, full_matrices=False)
+if Vt_s[0, scols.index("whiff_pct")] < 0:
+    U_s[:, 0] *= -1; Vt_s[0] *= -1
+if Vt_s[1, scols.index("Location_plus")] < 0:
+    U_s[:, 1] *= -1; Vt_s[1] *= -1
 stf["pc1"] = U_s[:, 0] * S_s[0]
 stf["pc2"] = U_s[:, 1] * S_s[1]
-sp_var_exp = (S_s[:2]**2) / np.sum(S_s**2) * 100
+sp_var_exp = (S_s[:3]**2) / np.sum(S_s**2) * 100
+from scipy.spatial.distance import pdist as _pdist
+sp_dist_r = float(stats.pearsonr(_pdist(ZS.values), _pdist(stf[["pc1","pc2"]].values))[0])
+sp_dist_rho = float(stats.spearmanr(_pdist(ZS.values), _pdist(stf[["pc1","pc2"]].values))[0])
 
 wt_d = np.sqrt(((ZS - ZS.loc["원태인"])**2).sum(axis=1)).sort_values()
+wt_d2 = np.sqrt(((stf[["pc1","pc2"]].values - stf.loc["원태인", ["pc1","pc2"]].values.astype(float))**2).sum(axis=1))
+wt_dist_rho = float(stats.spearmanr(wt_d.reindex(stf.index), wt_d2)[0])
 st_nn3 = pd.Series({nm: np.sqrt(((ZS - ZS.loc[nm])**2).sum(axis=1)).sort_values().iloc[1:4].mean() for nm in ZS.index}).sort_values(ascending=False)
 stf["nn3_dist"] = st_nn3
 stf["uniq_rank"] = stf["nn3_dist"].rank(ascending=False).astype(int)
-print(f"Qualified Starters N={len(stf)} (PCA var={sp_var_exp[0]:.1f}% + {sp_var_exp[1]:.1f}%)")
+print(f"Qualified Starters (ex-submarine 고영표) N={len(stf)} | 10D PCA var={sp_var_exp[0]:.1f}% + {sp_var_exp[1]:.1f}% = {sp_var_exp[:2].sum():.1f}% (PC1-3={sp_var_exp[:3].sum():.1f}%) | dist r={sp_dist_r:.3f}, WT rho={wt_dist_rho:.3f}")
+print("  Starter PC1 top loadings:", [(scols[j], round(float(Vt_s[0, j]), 2)) for j in np.argsort(-np.abs(Vt_s[0]))[:5]])
+print("  Starter PC2 top loadings:", [(scols[j], round(float(Vt_s[1, j]), 2)) for j in np.argsort(-np.abs(Vt_s[1]))[:5]])
 print(f"Won Tae-in Starter Uniqueness: #{int(stf.loc['원태인','uniq_rank'])}/{len(stf)} (3-NN={stf.loc['원태인','nn3_dist']:.2f}, med={stf['nn3_dist'].median():.2f})")
 print("Closest 8 KBO Starters to 원태인:")
 wt_clones = []
 for nm, d in wt_d.iloc[1:9].items():
     r = stf.loc[nm]
-    wt_clones.append({"name": nm, "team": r["tm"], "dist": round(float(d), 2), "v50": round(r["v50"], 1), "ivb": round(r["ivb"], 1), "sep_cm": round(r["sep_cm"], 2), "edge_pct": round(r["edge_pct"]*100, 1), "bb_pct": round(r["bb_pct"]*100, 1)})
-    print(f"  {nm:6s} ({r['tm']:3s}) dist={d:.2f} | v50={r['v50']:.1f} iVB={r['ivb']:.1f}\" sep={r['sep_cm']:.2f}cm Edge={r['edge_pct']*100:.1f}% BB={r['bb_pct']*100:.1f}%")
+    wt_clones.append({"name": nm, "team": r["tm"], "dist": round(float(d), 2), "v50": round(r["v50"], 1), "ivb": round(r["ivb"], 1), "sep_cm": round(r["sep_cm"], 2), "edge_pct": round(r["edge_pct"]*100, 1), "bb_pct": round(r["bb_pct"]*100, 1), "stuff_plus": round(float(r["Stuff_plus"]), 1), "loc_plus": round(float(r["Location_plus"]), 1)})
+    print(f"  {nm:6s} ({r['tm']:3s}) dist={d:.2f} | v50={r['v50']:.1f} Stuff+={r['Stuff_plus']:.1f} Loc+={r['Location_plus']:.1f} Edge={r['edge_pct']*100:.1f}% BB={r['bb_pct']*100:.1f}%")
 
-# B. KBO Qualified Batters (PA >= 500 in 2024-2026)
+# B. KBO Qualified Batters (PA >= 500 in 2024-2026) — 8D Repeatable Skill Vector (excluding noisy BABIP!)
 b_feats = []
 for bn, sub in pa24.groupby("batter_name"):
     if len(sub) < 500: continue
@@ -384,18 +416,29 @@ for bn, sub in pa24.groupby("batter_name"):
         "woba": float(sub.loc[sub["is_ab_woba"],"woba_num"].mean()),
     })
 bf = pd.DataFrame(b_feats).dropna().set_index("name")
-bcols = ["zh","z_sw","chase","whiff","bb","so","hr_bip","babip","iso","woba"]
+bcols = ["zh","chase","whiff","bb","so","hr_bip","iso","woba"]
 ZB = (bf[bcols] - bf[bcols].mean()) / bf[bcols].std()
 U_b, S_b, Vt_b = np.linalg.svd(ZB.values, full_matrices=False)
+# Orient PC1 negative = Power/Tall, positive = Contact/Short (matches familiar visual); PC2 positive = Production/Discipline (wOBA/BB)
+if Vt_b[0, bcols.index("iso")] > 0:
+    U_b[:, 0] *= -1; Vt_b[0] *= -1
+if Vt_b[1, bcols.index("woba")] < 0:
+    U_b[:, 1] *= -1; Vt_b[1] *= -1
 bf["pc1"] = U_b[:, 0] * S_b[0]
 bf["pc2"] = U_b[:, 1] * S_b[1]
-bt_var_exp = (S_b[:2]**2) / np.sum(S_b**2) * 100
+bt_var_exp = (S_b[:3]**2) / np.sum(S_b**2) * 100
+bt_dist_r = float(stats.pearsonr(_pdist(ZB.values), _pdist(bf[["pc1","pc2"]].values))[0])
+bt_dist_rho = float(stats.spearmanr(_pdist(ZB.values), _pdist(bf[["pc1","pc2"]].values))[0])
 
 gu_d = np.sqrt(((ZB - ZB.loc["구자욱"])**2).sum(axis=1)).sort_values()
+gu_d2 = np.sqrt(((bf[["pc1","pc2"]].values - bf.loc["구자욱", ["pc1","pc2"]].values.astype(float))**2).sum(axis=1))
+gu_dist_rho = float(stats.spearmanr(gu_d.reindex(bf.index), gu_d2)[0])
 bt_nn3 = pd.Series({nm: np.sqrt(((ZB - ZB.loc[nm])**2).sum(axis=1)).sort_values().iloc[1:4].mean() for nm in ZB.index}).sort_values(ascending=False)
 bf["nn3_dist"] = bt_nn3
 bf["uniq_rank"] = bf["nn3_dist"].rank(ascending=False).astype(int)
-print(f"\nQualified Batters N={len(bf)} (PCA var={bt_var_exp[0]:.1f}% + {bt_var_exp[1]:.1f}%)")
+print(f"\nQualified Batters N={len(bf)} | 8D Skill PCA var={bt_var_exp[0]:.1f}% + {bt_var_exp[1]:.1f}% = {bt_var_exp[:2].sum():.1f}% (PC1-3={bt_var_exp[:3].sum():.1f}%) | dist r={bt_dist_r:.3f}, Gu rho={gu_dist_rho:.3f}")
+print("  Batter PC1 top loadings:", [(bcols[j], round(float(Vt_b[0, j]), 2)) for j in np.argsort(-np.abs(Vt_b[0]))[:5]])
+print("  Batter PC2 top loadings:", [(bcols[j], round(float(Vt_b[1, j]), 2)) for j in np.argsort(-np.abs(Vt_b[1]))[:5]])
 print(f"Gu Ja-wook Batter Uniqueness: #{int(bf.loc['구자욱','uniq_rank'])}/{len(bf)} (top {bf.loc['구자욱','uniq_rank']/len(bf)*100:.1f}%, 3-NN={bf.loc['구자욱','nn3_dist']:.2f}, med={bf['nn3_dist'].median():.2f})")
 gu_clones = []
 for nm, d in gu_d.iloc[1:9].items():
@@ -447,6 +490,23 @@ for era, ym in [("2023_human", [2023]), ("2024_2026_abs", [2024,2025,2026])]:
     elev_did[era]["p_ball"] = round(float(p_ball), 4)
     elev_did[era]["p_bb"] = round(float(p_bb), 4)
 print("ABS Elevator DiD:", json.dumps(elev_did, ensure_ascii=False))
+
+# League-wide 2024-2026 ABS Pitch 1-2 Mechanism Proof (+10cm Upward Jump vs Flat +-3cm vs -10cm Drop)
+p12_lg = p12[(p12["year"] >= 2024) & p12["d_ztop_cm"].notna()].copy()
+p12_lg["is_ball"] = p12_lg["pitch_result"] == "B"
+p12_lg["too_low"] = p12_lg["plate_z"] < p12_lg["sz_bot"]
+g_up = p12_lg[p12_lg["d_ztop_cm"] >= 10.0]
+g_fl = p12_lg[p12_lg["d_ztop_cm"].abs() <= 3.0]
+g_dn = p12_lg[p12_lg["d_ztop_cm"] <= -10.0]
+_, p_lg_ball = stats.chi2_contingency(pd.crosstab(p12_lg["d_ztop_cm"] >= 10.0, p12_lg["is_ball"]))[:2]
+_, p_lg_low = stats.chi2_contingency(pd.crosstab(p12_lg["d_ztop_cm"] >= 10.0, p12_lg["too_low"]))[:2]
+abs_league_p12 = {
+    "up_10cm": {"n": int(len(g_up)), "ball_pct": round(float(g_up["is_ball"].mean()*100), 2), "too_low_pct": round(float(g_up["too_low"].mean()*100), 2)},
+    "flat_3cm": {"n": int(len(g_fl)), "ball_pct": round(float(g_fl["is_ball"].mean()*100), 2), "too_low_pct": round(float(g_fl["too_low"].mean()*100), 2)},
+    "down_10cm": {"n": int(len(g_dn)), "ball_pct": round(float(g_dn["is_ball"].mean()*100), 2), "too_low_pct": round(float(g_dn["too_low"].mean()*100), 2)},
+    "p_ball": float(f"{p_lg_ball:.6f}"), "p_low": float(f"{p_lg_low:.6f}"),
+}
+print("League-wide ABS Pitch 1-2 Mechanism:", abs_league_p12)
 
 # 3B. Controlled OLS on Samsung Runs Scored & Win% WITH vs WITHOUT Gu Ja-wook (2024-2026)
 # Control for Year FE, Home/Away, and Opponent Season Win% (from wf)
@@ -655,16 +715,20 @@ out_payload = {
     "scatter_2026_starters": sp26[["p_name","ERA","xERA","FIP","babip","era_luck_gap"]].rename(columns={"p_name":"name"}).round(3).to_dict(orient="records"),
     "dist_2026_batters": bat26[["p_name","babip","woba","xwOBA","woba_bubble"]].rename(columns={"p_name":"name"}).round(3).to_dict(orient="records"),
     "yoy_repeatability": {"pitchers": yoy_pit, "batters": yoy_bat},
-    "xera_model": {"r2": round(float(r2_xera), 3), "n": int(len(sp_reg))},
+    "xera_model": {"r2": round(float(r2_xera), 3), "cv_r2": round(float(cv_r2_xera), 3), "n": int(len(sp_reg))},
     "pca_starters": {
-        "var_exp": [round(float(sp_var_exp[0]), 1), round(float(sp_var_exp[1]), 1)],
-        "points": stf.reset_index()[["name","tm","is_foreign","pc1","pc2","nn3_dist","uniq_rank","v50","edge_pct","sep_cm"]].round(3).to_dict(orient="records"),
+        "dims": len(scols), "features": scols, "excluded_outlier": "고영표",
+        "var_exp": [round(float(sp_var_exp[0]), 1), round(float(sp_var_exp[1]), 1), round(float(sp_var_exp[2]), 1)],
+        "dist_r": round(sp_dist_r, 3), "dist_rho": round(sp_dist_rho, 3), "wt_rho": round(wt_dist_rho, 3),
+        "points": stf.reset_index()[["name","tm","is_foreign","pc1","pc2","nn3_dist","uniq_rank","v50","edge_pct","sep_cm","Stuff_plus","Location_plus"]].round(3).to_dict(orient="records"),
     },
     "pca_batters": {
-        "var_exp": [round(float(bt_var_exp[0]), 1), round(float(bt_var_exp[1]), 1)],
+        "dims": len(bcols), "features": bcols,
+        "var_exp": [round(float(bt_var_exp[0]), 1), round(float(bt_var_exp[1]), 1), round(float(bt_var_exp[2]), 1)],
+        "dist_r": round(bt_dist_r, 3), "dist_rho": round(bt_dist_rho, 3), "gu_rho": round(gu_dist_rho, 3),
         "points": bf.reset_index()[["name","tm","is_foreign","stand","pc1","pc2","nn3_dist","uniq_rank","woba","iso","chase"]].round(3).to_dict(orient="records"),
     },
-    "abs_elevator": {"team_jumps": abs_jump_teams, "did": elev_did},
+    "abs_elevator": {"team_jumps": abs_jump_teams, "did": elev_did, "league_p12": abs_league_p12},
     "controlled_absence_ols": {"gu_rs": gu_rs_ols["has_gu"], "gu_win": gu_win_ols["has_gu"], "wt_ra": wt_ra_ols["has_wt"]},
     "teammate_spillover": spillover,
     "dependence_trend": dep_trend,

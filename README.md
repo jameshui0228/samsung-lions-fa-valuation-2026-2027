@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-> **The Scoreboard Is Lying About Won Tae-in and Gu Ja-wook in Opposite Directions** — Decomposing Samsung Lions' twin free-agency dilemma using **882,837 3D tracked pitches**, **226,819 plate appearances**, process expected stats (`xERA` / Empirical-Bayes `xwOBA`), 10D/14D PCA vector embeddings, KBO-unique **ABS Elevator** geometry, and a **10,000-run 2027 Monte Carlo simulation**.
+> **The Scoreboard Is Lying About Won Tae-in and Gu Ja-wook in Opposite Directions** — Decomposing Samsung Lions' twin free-agency dilemma using **882,837 3D tracked pitches**, **226,819 plate appearances**, process expected stats (`xERA` / Empirical-Bayes `xwOBA`), **8D/10D skill PCA embeddings (`72.1%` / `69.9%` 2D variance)**, KBO-wide **ABS Elevator** proof (`p = 0.00003`), and a **10,000-run 2027 Monte Carlo simulation**.
 
 ![Hero — Daegu Samsung Lions Park](magazine/hero_대표사진_16x9.jpg)
 
@@ -24,16 +24,18 @@ After an 83-win (2nd place) 2026 campaign, the Samsung Lions face a defining fro
 
 ![FIG 01 — Surface vs Underlying Mispricing](magazine/charts/fig1_surface_vs_underlying_mispricing.png)
 
-### 2. High-Dimensional PCA Embeddings & Clone Search (`2024–2026` ABS Era)
+### 2. High-Dimensional Skill Embeddings & Clone Search (`2024–2026` ABS Era)
 
-- **Gu Ja-wook (`10D Batters, N = 125`)**: **Uniqueness `#18 / 125` (Top 14.4%**, `3-NN = 2.41` vs. median `1.70`). His closest mathematical clones are all rival superstars/foreign sluggers (**Song Sung-mun `2.06`**, **Rojas `2.32`**, **Diaz `2.85`**, **Austin `2.87`**, **Ahn Hyun-min `3.14`**), and he is park-neutral (`LaPak .422 vs. Away .421`). Practically irreplaceable 1-for-1 in domestic FA.
-- **Won Tae-in (`14D Starters, N = 69`)**: Rank `#50 / 69` (`3-NN = 2.57`), yet **5 of his 7 closest clones are foreign starters** (**Hernandez `2.44`**, **Wilkerson `2.78`**, **Elias `2.78`**, **Cuevas `2.98`**, **Reyes `2.99`**); only **Yang Hyeon-jong (`2.50`)** and teammate **Choi Won-tae (`2.87`)** match him domestically. Combined with **3.47 cm FF–offspeed release tunneling (#4 KBO)** and **LaPak immunity (`LaPak wOBA .302 < Away .320`)**, he functions as a foreign-caliber ace on a domestic slot.
+All `3-NN` uniqueness ranks and nearest-clone distances are computed in the **full 8D/10D standardized spaces (`100%` variance)**; 2D PCA projections preserve pairwise distances with `r = 0.92` (batters) and `r = 0.93` (starters).
+
+- **Gu Ja-wook (`8D Repeatable Skill Batters, N = 125`, excluding noisy `BABIP`; `2D PCA = 72.1%`)**: **Uniqueness `#21 / 125` (Top 16.8%**, `3-NN = 1.79` vs. median `1.26`). Closest clones are all rival superstars/foreign sluggers (**Rojas `1.53`**, **Diaz `1.84`**, **Song Sung-mun `2.00`**, **Austin `2.08`**, **Choi Hyoung-woo `2.64`**), and he is park-neutral (`LaPak .422 vs. Away .421`). Practically irreplaceable 1-for-1 in domestic FA.
+- **Won Tae-in (`10D Pitching Skill & Command Starters, N = 68`, excluding extreme submarine outlier Ko Young-pyo; `2D PCA = 69.9%`, `PC1–3 = 80.7%`)**: Rank `#50 / 68` (`3-NN = 1.60` vs. median `1.93`), yet **5 of his 7 closest clones are foreign starters** (**Reyes `1.47`**, **Kelly `1.65`**, **Logan `1.73`**, **Jurado `1.87`**, **Tolhurst `1.92`**); the ONLY domestic clones are **Ryu Hyun-jin (`1.68`)** and **Koo Chang-mo (`1.85`)**. Combined with **3.47 cm FF–offspeed release tunneling (#4 KBO)** and **LaPak immunity (`LaPak wOBA .302 < Away .320`)**, he functions as a foreign-caliber ace on a domestic slot.
 
 ![FIG 02 — High-Dimensional Vector Embedding & Uniqueness](magazine/charts/fig2_vector_embedding_uniqueness.png)
 
-### 3. Hidden Externalities: KBO-Unique "ABS Elevator" & Teammate Spillover
+### 3. Hidden Externalities: KBO-Unique "ABS Elevator" (`p = 0.00003`) & Teammate Spillover
 
-- **ABS Elevator (`2024–2026`)**: Samsung pairs KBO's #1/#2 shortest ABS strike zones (**Kim Seong-yun `47.2 cm`**, **Kim Ji-chan `47.4 cm`**) directly ahead of #3/#4 tallest (**Diaz `55.6 cm`**, **Gu Ja-wook `55.3 cm`**). Consecutive batter `|Δsz_top| ≥ 12 cm` rate: **#1 Samsung `6.76%`** vs. #2 SSG `1.59%`, #3 Lotte `1.04%`, #4 KIA `0.93%`, #6–10 `0.00%`. Following Kim Ji-chan/Kim Seong-yun (`+16 cm` ceiling jump), Gu/Diaz first-2-pitch Ball% jumped `37.6% → 43.5%` and BB% rose `7.1% (2023 human) → 12.6% (2024–2026 ABS, +2.5%p vs. non-short predecessors, p = 0.089)`.
+- **ABS Elevator (`2024–2026`)**: Across all KBO same-pitcher consecutive PAs (pitches 1–2), when ABS zone ceiling jumps **`≥ +10 cm` (`N = 3,963`)**, Too-Low pitch rate rises from **`21.32% → 23.97%` (`p = 0.00003`)** and Ball% rises **`39.41% → 42.42%` (`p = 0.00025`)** — while **`≤ -10 cm` drops (`N = 1,949`)** flip symmetrically to **`18.01%`** Too-Low. Samsung is the **only club systematically wielding this weapon (`6.76%` `≥12 cm` jumps, 4.3× #2 SSG `1.59%`)**, where Gu/Diaz (`55 cm`) following Kim Ji-chan/Kim Seong-yun (`47 cm`) saw BB% jump from `7.1%` (2023 human) to `12.6%` (2024–2026 ABS, Too-Low `25.3%`).
 - **Controlled Absence OLS (`2024–2026, N = 430G`, Year FE + Home/Away + Opponent Win%)**: With Gu Ja-wook in the lineup, Samsung scored **`+1.53 runs/G` (`p = 0.0035`)** and won **`+18.5%p` more games (`p = 0.0118`)**; teammate wOBA dropped `.337 → .321 (-16p)` in his 54 absent games (**Kim Young-woong `-76p`**, **Kim Seong-yun `-44p`**, **Diaz `-36p`**, **Lee Jae-hyeon `-24p`**). *(Caveat: short-window slump confounding is explicitly separated from direct `+4.6 xWAR` in the simulation.)*
 
 ![FIG 03 — Hidden Externalities: ABS Elevator & Teammate Spillover](magazine/charts/fig3_hidden_externalities_abs_lapak.png)
