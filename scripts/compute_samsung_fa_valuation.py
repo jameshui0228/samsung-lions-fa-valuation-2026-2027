@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""
-Samsung Lions FA Valuation & 2027 Monte Carlo Pipeline (2023-2026 KBO).
-Portable CLI version: set KBO_DATA_DIR and OUT_DIR environment variables before running.
-"""
 import os
 """
 Rigorous Front-Office Data Analyst Pipeline:
@@ -585,6 +581,41 @@ for y in [2023, 2024, 2025, 2026]:
         "dom_bat_depth": round(float(row_wf["Dom_Bat_Depth"]), 2),
     })
 
+# Identify foreign players cleanly (common KBO non-Korean surname check / Statiz foreign roster pattern)
+def is_foreign_name(nm: str) -> bool:
+    if not isinstance(nm, str) or len(nm) == 0:
+        return False
+    # In KBO, domestic Korean player names are 2-3 Hangul chars starting with common Korean surnames,
+    # whereas foreign players have transliterated surnames (or 4+ chars, or non-Korean first syllable)
+    korean_surnames = set("김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구라민진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용나류")
+    if nm in {"왕옌청"}:
+        return True
+    if len(nm) >= 4:
+        return True
+    if len(nm) == 2 and nm[0] not in korean_surnames:
+        return True
+    # Explicit known 2-3 char foreign starters/batters in 2024-2026 KBO whose 1st Hangul syllable collides with Korean surnames
+    known_foreign = {
+        "네일", "폰세", "레예스", "후라도", "윌커슨", "쿠에바스", "벤자민", "로하스", "오스틴", "디아즈",
+        "하트", "반즈", "엔스", "켈리", "알칸타라", "브랜든", "발라조빅", "와이스", "바리아", "산체스",
+        "페냐", "헤이수스", "후라도", "앤더슨", "엘리아스", "더거", "시라카와", "라우어", "크로우", "알드레드",
+        "로건", "라일리", "감보아", "어빈", "콜어빈", "치리노스", "올러", "데이비슨", "도슨", "소크라테스",
+        "레이예스", "에레디아", "카스타노", "요키시", "플럿코", "뷰캐넌", "수아레즈", "와이드너", "맥카티",
+        "페디", "로젠버그", "벨라스케즈", "잭로그", "로그", "화이트", "머피", "보우덴", "네일", "맥키니",
+        "플렉센", "스미스", "루친스키", "스트레일리", "폰트", "킹험", "카펜터", "미란다", "로켓", "파노니",
+        "놀린", "버치스미스", "코너", "시볼드", "코너시볼드", "케이시", "고메즈", "디트릭", "밀러", "보이드",
+        "톨허스트", "가라비토", "알칸타라", "피어스", "크리스", "데이비스", "브룩스", "멘덴", "반스", "맥스"
+    }
+    if nm in known_foreign:
+        return True
+    # 3-char foreign names whose 1st char is NOT a common Korean surname
+    if nm[0] not in korean_surnames:
+        return True
+    return False
+
+stf["is_foreign"] = [is_foreign_name(n) for n in stf.index]
+bf["is_foreign"] = [is_foreign_name(n) for n in bf.index]
+
 # Save full verified JSON
 out_payload = {
     "meta": {
@@ -621,15 +652,17 @@ out_payload = {
         "clones": gu_clones,
         "lapak_woba": 0.422, "away_woba": 0.421,
     },
+    "scatter_2026_starters": sp26[["p_name","ERA","xERA","FIP","babip","era_luck_gap"]].rename(columns={"p_name":"name"}).round(3).to_dict(orient="records"),
+    "dist_2026_batters": bat26[["p_name","babip","woba","xwOBA","woba_bubble"]].rename(columns={"p_name":"name"}).round(3).to_dict(orient="records"),
     "yoy_repeatability": {"pitchers": yoy_pit, "batters": yoy_bat},
     "xera_model": {"r2": round(float(r2_xera), 3), "n": int(len(sp_reg))},
     "pca_starters": {
         "var_exp": [round(float(sp_var_exp[0]), 1), round(float(sp_var_exp[1]), 1)],
-        "points": stf.reset_index()[["name","tm","pc1","pc2","nn3_dist","uniq_rank","v50","edge_pct","sep_cm"]].round(3).to_dict(orient="records"),
+        "points": stf.reset_index()[["name","tm","is_foreign","pc1","pc2","nn3_dist","uniq_rank","v50","edge_pct","sep_cm"]].round(3).to_dict(orient="records"),
     },
     "pca_batters": {
         "var_exp": [round(float(bt_var_exp[0]), 1), round(float(bt_var_exp[1]), 1)],
-        "points": bf.reset_index()[["name","tm","stand","pc1","pc2","nn3_dist","uniq_rank","woba","iso","chase"]].round(3).to_dict(orient="records"),
+        "points": bf.reset_index()[["name","tm","is_foreign","stand","pc1","pc2","nn3_dist","uniq_rank","woba","iso","chase"]].round(3).to_dict(orient="records"),
     },
     "abs_elevator": {"team_jumps": abs_jump_teams, "did": elev_did},
     "controlled_absence_ols": {"gu_rs": gu_rs_ols["has_gu"], "gu_win": gu_win_ols["has_gu"], "wt_ra": wt_ra_ols["has_wt"]},

@@ -376,6 +376,1003 @@
     "lapak_woba": 0.422,
     "away_woba": 0.421
   },
+  "scatter_2026_starters": [
+    {
+      "name": "타케다",
+      "ERA": 7.41,
+      "xERA": 5.163,
+      "FIP": 5.162,
+      "babip": 0.381,
+      "era_luck_gap": 2.247
+    },
+    {
+      "name": "오원석",
+      "ERA": 5.58,
+      "xERA": 4.194,
+      "FIP": 3.991,
+      "babip": 0.355,
+      "era_luck_gap": 1.386
+    },
+    {
+      "name": "비슬리",
+      "ERA": 4.96,
+      "xERA": 3.611,
+      "FIP": 3.665,
+      "babip": 0.351,
+      "era_luck_gap": 1.349
+    },
+    {
+      "name": "원태인",
+      "ERA": 4.52,
+      "xERA": 3.562,
+      "FIP": 3.458,
+      "babip": 0.347,
+      "era_luck_gap": 0.958
+    },
+    {
+      "name": "박세웅",
+      "ERA": 4.64,
+      "xERA": 4.247,
+      "FIP": 4.243,
+      "babip": 0.344,
+      "era_luck_gap": 0.393
+    },
+    {
+      "name": "최원태",
+      "ERA": 4.68,
+      "xERA": 4.499,
+      "FIP": 4.287,
+      "babip": 0.335,
+      "era_luck_gap": 0.181
+    },
+    {
+      "name": "나균안",
+      "ERA": 4.27,
+      "xERA": 4.454,
+      "FIP": 4.411,
+      "babip": 0.334,
+      "era_luck_gap": -0.184
+    },
+    {
+      "name": "로건",
+      "ERA": 3.59,
+      "xERA": 4.027,
+      "FIP": 4.264,
+      "babip": 0.333,
+      "era_luck_gap": -0.437
+    },
+    {
+      "name": "김건우",
+      "ERA": 6.38,
+      "xERA": 5.54,
+      "FIP": 5.906,
+      "babip": 0.329,
+      "era_luck_gap": 0.84
+    },
+    {
+      "name": "최승용",
+      "ERA": 6.47,
+      "xERA": 5.143,
+      "FIP": 5.225,
+      "babip": 0.327,
+      "era_luck_gap": 1.327
+    },
+    {
+      "name": "양창섭",
+      "ERA": 5.0,
+      "xERA": 4.776,
+      "FIP": 4.931,
+      "babip": 0.327,
+      "era_luck_gap": 0.224
+    },
+    {
+      "name": "하영민",
+      "ERA": 4.37,
+      "xERA": 4.108,
+      "FIP": 4.063,
+      "babip": 0.326,
+      "era_luck_gap": 0.262
+    },
+    {
+      "name": "안우진",
+      "ERA": 3.54,
+      "xERA": 3.397,
+      "FIP": 3.244,
+      "babip": 0.322,
+      "era_luck_gap": 0.143
+    },
+    {
+      "name": "토다",
+      "ERA": 5.03,
+      "xERA": 4.819,
+      "FIP": 5.125,
+      "babip": 0.322,
+      "era_luck_gap": 0.211
+    },
+    {
+      "name": "로드리게스",
+      "ERA": 4.28,
+      "xERA": 3.769,
+      "FIP": 4.105,
+      "babip": 0.319,
+      "era_luck_gap": 0.511
+    },
+    {
+      "name": "화이트",
+      "ERA": 3.98,
+      "xERA": 3.923,
+      "FIP": 4.074,
+      "babip": 0.319,
+      "era_luck_gap": 0.057
+    },
+    {
+      "name": "화이트",
+      "ERA": 3.98,
+      "xERA": 3.962,
+      "FIP": 4.074,
+      "babip": 0.319,
+      "era_luck_gap": 0.018
+    },
+    {
+      "name": "잭로그",
+      "ERA": 4.25,
+      "xERA": 4.14,
+      "FIP": 4.296,
+      "babip": 0.318,
+      "era_luck_gap": 0.11
+    },
+    {
+      "name": "왕옌청",
+      "ERA": 3.97,
+      "xERA": 4.921,
+      "FIP": 4.987,
+      "babip": 0.317,
+      "era_luck_gap": -0.951
+    },
+    {
+      "name": "고영표",
+      "ERA": 3.28,
+      "xERA": 3.292,
+      "FIP": 3.119,
+      "babip": 0.312,
+      "era_luck_gap": -0.012
+    },
+    {
+      "name": "최민석",
+      "ERA": 3.2,
+      "xERA": 4.035,
+      "FIP": 3.835,
+      "babip": 0.311,
+      "era_luck_gap": -0.835
+    },
+    {
+      "name": "임찬규",
+      "ERA": 4.46,
+      "xERA": 4.397,
+      "FIP": 4.444,
+      "babip": 0.31,
+      "era_luck_gap": 0.063
+    },
+    {
+      "name": "소형준",
+      "ERA": 3.15,
+      "xERA": 3.795,
+      "FIP": 3.625,
+      "babip": 0.309,
+      "era_luck_gap": -0.645
+    },
+    {
+      "name": "벤자민",
+      "ERA": 2.31,
+      "xERA": 3.334,
+      "FIP": 2.925,
+      "babip": 0.308,
+      "era_luck_gap": -1.024
+    },
+    {
+      "name": "류현진",
+      "ERA": 3.88,
+      "xERA": 3.583,
+      "FIP": 3.421,
+      "babip": 0.308,
+      "era_luck_gap": 0.297
+    },
+    {
+      "name": "네일",
+      "ERA": 3.49,
+      "xERA": 3.682,
+      "FIP": 3.73,
+      "babip": 0.302,
+      "era_luck_gap": -0.192
+    },
+    {
+      "name": "구창모",
+      "ERA": 4.03,
+      "xERA": 4.487,
+      "FIP": 4.535,
+      "babip": 0.3,
+      "era_luck_gap": -0.457
+    },
+    {
+      "name": "톨허스트",
+      "ERA": 4.24,
+      "xERA": 3.958,
+      "FIP": 4.193,
+      "babip": 0.299,
+      "era_luck_gap": 0.282
+    },
+    {
+      "name": "곽빈",
+      "ERA": 2.24,
+      "xERA": 2.782,
+      "FIP": 2.683,
+      "babip": 0.299,
+      "era_luck_gap": -0.542
+    },
+    {
+      "name": "알칸타라",
+      "ERA": 3.87,
+      "xERA": 3.473,
+      "FIP": 3.821,
+      "babip": 0.297,
+      "era_luck_gap": 0.397
+    },
+    {
+      "name": "사우어",
+      "ERA": 4.88,
+      "xERA": 4.809,
+      "FIP": 5.16,
+      "babip": 0.293,
+      "era_luck_gap": 0.071
+    },
+    {
+      "name": "테일러",
+      "ERA": 4.78,
+      "xERA": 4.48,
+      "FIP": 4.749,
+      "babip": 0.29,
+      "era_luck_gap": 0.3
+    },
+    {
+      "name": "후라도",
+      "ERA": 3.54,
+      "xERA": 4.244,
+      "FIP": 4.437,
+      "babip": 0.288,
+      "era_luck_gap": -0.704
+    },
+    {
+      "name": "김진욱",
+      "ERA": 4.12,
+      "xERA": 4.603,
+      "FIP": 4.716,
+      "babip": 0.287,
+      "era_luck_gap": -0.483
+    },
+    {
+      "name": "최민준",
+      "ERA": 4.91,
+      "xERA": 5.57,
+      "FIP": 5.73,
+      "babip": 0.283,
+      "era_luck_gap": -0.66
+    },
+    {
+      "name": "황동하",
+      "ERA": 5.03,
+      "xERA": 5.808,
+      "FIP": 6.093,
+      "babip": 0.283,
+      "era_luck_gap": -0.778
+    },
+    {
+      "name": "라일리",
+      "ERA": 2.69,
+      "xERA": 3.446,
+      "FIP": 3.465,
+      "babip": 0.277,
+      "era_luck_gap": -0.756
+    },
+    {
+      "name": "웰스",
+      "ERA": 4.11,
+      "xERA": 4.494,
+      "FIP": 4.569,
+      "babip": 0.272,
+      "era_luck_gap": -0.384
+    },
+    {
+      "name": "양현종",
+      "ERA": 4.19,
+      "xERA": 5.253,
+      "FIP": 5.347,
+      "babip": 0.272,
+      "era_luck_gap": -1.063
+    },
+    {
+      "name": "올러",
+      "ERA": 3.13,
+      "xERA": 3.567,
+      "FIP": 3.721,
+      "babip": 0.256,
+      "era_luck_gap": -0.437
+    },
+    {
+      "name": "김민준",
+      "ERA": 3.56,
+      "xERA": 4.644,
+      "FIP": 4.454,
+      "babip": 0.242,
+      "era_luck_gap": -1.084
+    }
+  ],
+  "dist_2026_batters": [
+    {
+      "name": "구자욱",
+      "babip": 0.415,
+      "woba": 0.448,
+      "xwOBA": 0.412,
+      "woba_bubble": 0.036
+    },
+    {
+      "name": "최원준",
+      "babip": 0.399,
+      "woba": 0.404,
+      "xwOBA": 0.356,
+      "woba_bubble": 0.048
+    },
+    {
+      "name": "레이예스",
+      "babip": 0.384,
+      "woba": 0.409,
+      "xwOBA": 0.383,
+      "woba_bubble": 0.026
+    },
+    {
+      "name": "박성한",
+      "babip": 0.383,
+      "woba": 0.383,
+      "xwOBA": 0.347,
+      "woba_bubble": 0.035
+    },
+    {
+      "name": "권동진",
+      "babip": 0.379,
+      "woba": 0.332,
+      "xwOBA": 0.31,
+      "woba_bubble": 0.021
+    },
+    {
+      "name": "나성범",
+      "babip": 0.377,
+      "woba": 0.398,
+      "xwOBA": 0.376,
+      "woba_bubble": 0.021
+    },
+    {
+      "name": "김민석",
+      "babip": 0.368,
+      "woba": 0.356,
+      "xwOBA": 0.33,
+      "woba_bubble": 0.026
+    },
+    {
+      "name": "안현민",
+      "babip": 0.367,
+      "woba": 0.417,
+      "xwOBA": 0.394,
+      "woba_bubble": 0.023
+    },
+    {
+      "name": "박민우",
+      "babip": 0.361,
+      "woba": 0.374,
+      "xwOBA": 0.361,
+      "woba_bubble": 0.013
+    },
+    {
+      "name": "힐리어드",
+      "babip": 0.361,
+      "woba": 0.413,
+      "xwOBA": 0.395,
+      "woba_bubble": 0.017
+    },
+    {
+      "name": "히우라",
+      "babip": 0.36,
+      "woba": 0.357,
+      "xwOBA": 0.336,
+      "woba_bubble": 0.021
+    },
+    {
+      "name": "허인서",
+      "babip": 0.356,
+      "woba": 0.359,
+      "xwOBA": 0.336,
+      "woba_bubble": 0.022
+    },
+    {
+      "name": "허경민",
+      "babip": 0.353,
+      "woba": 0.365,
+      "xwOBA": 0.331,
+      "woba_bubble": 0.035
+    },
+    {
+      "name": "데이비슨",
+      "babip": 0.353,
+      "woba": 0.394,
+      "xwOBA": 0.367,
+      "woba_bubble": 0.027
+    },
+    {
+      "name": "장두성",
+      "babip": 0.349,
+      "woba": 0.299,
+      "xwOBA": 0.285,
+      "woba_bubble": 0.014
+    },
+    {
+      "name": "문정빈",
+      "babip": 0.348,
+      "woba": 0.384,
+      "xwOBA": 0.374,
+      "woba_bubble": 0.01
+    },
+    {
+      "name": "최형우",
+      "babip": 0.348,
+      "woba": 0.373,
+      "xwOBA": 0.362,
+      "woba_bubble": 0.011
+    },
+    {
+      "name": "박준순",
+      "babip": 0.348,
+      "woba": 0.372,
+      "xwOBA": 0.358,
+      "woba_bubble": 0.014
+    },
+    {
+      "name": "전의산",
+      "babip": 0.345,
+      "woba": 0.33,
+      "xwOBA": 0.323,
+      "woba_bubble": 0.006
+    },
+    {
+      "name": "카스트로",
+      "babip": 0.343,
+      "woba": 0.4,
+      "xwOBA": 0.387,
+      "woba_bubble": 0.013
+    },
+    {
+      "name": "노시환",
+      "babip": 0.342,
+      "woba": 0.377,
+      "xwOBA": 0.359,
+      "woba_bubble": 0.018
+    },
+    {
+      "name": "추재현",
+      "babip": 0.342,
+      "woba": 0.331,
+      "xwOBA": 0.312,
+      "woba_bubble": 0.019
+    },
+    {
+      "name": "김건희",
+      "babip": 0.341,
+      "woba": 0.317,
+      "xwOBA": 0.313,
+      "woba_bubble": 0.004
+    },
+    {
+      "name": "김호령",
+      "babip": 0.34,
+      "woba": 0.313,
+      "xwOBA": 0.312,
+      "woba_bubble": 0.0
+    },
+    {
+      "name": "서건창",
+      "babip": 0.339,
+      "woba": 0.354,
+      "xwOBA": 0.337,
+      "woba_bubble": 0.018
+    },
+    {
+      "name": "오스틴",
+      "babip": 0.338,
+      "woba": 0.453,
+      "xwOBA": 0.444,
+      "woba_bubble": 0.01
+    },
+    {
+      "name": "김형준",
+      "babip": 0.338,
+      "woba": 0.338,
+      "xwOBA": 0.319,
+      "woba_bubble": 0.019
+    },
+    {
+      "name": "천재환",
+      "babip": 0.336,
+      "woba": 0.355,
+      "xwOBA": 0.333,
+      "woba_bubble": 0.022
+    },
+    {
+      "name": "김민혁",
+      "babip": 0.335,
+      "woba": 0.305,
+      "xwOBA": 0.298,
+      "woba_bubble": 0.007
+    },
+    {
+      "name": "이우성",
+      "babip": 0.334,
+      "woba": 0.325,
+      "xwOBA": 0.328,
+      "woba_bubble": -0.003
+    },
+    {
+      "name": "김지찬",
+      "babip": 0.334,
+      "woba": 0.344,
+      "xwOBA": 0.328,
+      "woba_bubble": 0.016
+    },
+    {
+      "name": "강승호",
+      "babip": 0.333,
+      "woba": 0.34,
+      "xwOBA": 0.329,
+      "woba_bubble": 0.011
+    },
+    {
+      "name": "황성빈",
+      "babip": 0.333,
+      "woba": 0.313,
+      "xwOBA": 0.315,
+      "woba_bubble": -0.002
+    },
+    {
+      "name": "박건우",
+      "babip": 0.332,
+      "woba": 0.367,
+      "xwOBA": 0.37,
+      "woba_bubble": -0.004
+    },
+    {
+      "name": "천성호",
+      "babip": 0.332,
+      "woba": 0.323,
+      "xwOBA": 0.324,
+      "woba_bubble": -0.001
+    },
+    {
+      "name": "전민재",
+      "babip": 0.332,
+      "woba": 0.314,
+      "xwOBA": 0.308,
+      "woba_bubble": 0.006
+    },
+    {
+      "name": "임병욱",
+      "babip": 0.331,
+      "woba": 0.319,
+      "xwOBA": 0.311,
+      "woba_bubble": 0.008
+    },
+    {
+      "name": "송찬의",
+      "babip": 0.331,
+      "woba": 0.372,
+      "xwOBA": 0.361,
+      "woba_bubble": 0.012
+    },
+    {
+      "name": "박재현",
+      "babip": 0.331,
+      "woba": 0.35,
+      "xwOBA": 0.345,
+      "woba_bubble": 0.004
+    },
+    {
+      "name": "페라자",
+      "babip": 0.33,
+      "woba": 0.395,
+      "xwOBA": 0.397,
+      "woba_bubble": -0.002
+    },
+    {
+      "name": "최정",
+      "babip": 0.33,
+      "woba": 0.428,
+      "xwOBA": 0.422,
+      "woba_bubble": 0.007
+    },
+    {
+      "name": "고승민",
+      "babip": 0.328,
+      "woba": 0.355,
+      "xwOBA": 0.356,
+      "woba_bubble": -0.001
+    },
+    {
+      "name": "한동희",
+      "babip": 0.327,
+      "woba": 0.396,
+      "xwOBA": 0.378,
+      "woba_bubble": 0.017
+    },
+    {
+      "name": "디아즈",
+      "babip": 0.326,
+      "woba": 0.388,
+      "xwOBA": 0.385,
+      "woba_bubble": 0.003
+    },
+    {
+      "name": "카메론",
+      "babip": 0.324,
+      "woba": 0.364,
+      "xwOBA": 0.37,
+      "woba_bubble": -0.006
+    },
+    {
+      "name": "나승엽",
+      "babip": 0.322,
+      "woba": 0.349,
+      "xwOBA": 0.356,
+      "woba_bubble": -0.008
+    },
+    {
+      "name": "류지혁",
+      "babip": 0.32,
+      "woba": 0.336,
+      "xwOBA": 0.333,
+      "woba_bubble": 0.003
+    },
+    {
+      "name": "한준수",
+      "babip": 0.32,
+      "woba": 0.369,
+      "xwOBA": 0.361,
+      "woba_bubble": 0.008
+    },
+    {
+      "name": "문현빈",
+      "babip": 0.319,
+      "woba": 0.366,
+      "xwOBA": 0.373,
+      "woba_bubble": -0.007
+    },
+    {
+      "name": "김웅빈",
+      "babip": 0.318,
+      "woba": 0.333,
+      "xwOBA": 0.329,
+      "woba_bubble": 0.004
+    },
+    {
+      "name": "강민호",
+      "babip": 0.318,
+      "woba": 0.353,
+      "xwOBA": 0.347,
+      "woba_bubble": 0.005
+    },
+    {
+      "name": "오태곤",
+      "babip": 0.317,
+      "woba": 0.313,
+      "xwOBA": 0.314,
+      "woba_bubble": -0.001
+    },
+    {
+      "name": "최정원",
+      "babip": 0.317,
+      "woba": 0.289,
+      "xwOBA": 0.273,
+      "woba_bubble": 0.016
+    },
+    {
+      "name": "박찬호",
+      "babip": 0.315,
+      "woba": 0.321,
+      "xwOBA": 0.328,
+      "woba_bubble": -0.007
+    },
+    {
+      "name": "김성윤",
+      "babip": 0.314,
+      "woba": 0.346,
+      "xwOBA": 0.355,
+      "woba_bubble": -0.009
+    },
+    {
+      "name": "김선빈",
+      "babip": 0.314,
+      "woba": 0.336,
+      "xwOBA": 0.343,
+      "woba_bubble": -0.007
+    },
+    {
+      "name": "정준재",
+      "babip": 0.314,
+      "woba": 0.312,
+      "xwOBA": 0.314,
+      "woba_bubble": -0.002
+    },
+    {
+      "name": "윤동희",
+      "babip": 0.314,
+      "woba": 0.297,
+      "xwOBA": 0.307,
+      "woba_bubble": -0.01
+    },
+    {
+      "name": "홍창기",
+      "babip": 0.313,
+      "woba": 0.312,
+      "xwOBA": 0.324,
+      "woba_bubble": -0.012
+    },
+    {
+      "name": "김상수",
+      "babip": 0.313,
+      "woba": 0.324,
+      "xwOBA": 0.311,
+      "woba_bubble": 0.013
+    },
+    {
+      "name": "김휘집",
+      "babip": 0.311,
+      "woba": 0.376,
+      "xwOBA": 0.367,
+      "woba_bubble": 0.009
+    },
+    {
+      "name": "강백호",
+      "babip": 0.309,
+      "woba": 0.381,
+      "xwOBA": 0.386,
+      "woba_bubble": -0.005
+    },
+    {
+      "name": "박지훈",
+      "babip": 0.308,
+      "woba": 0.317,
+      "xwOBA": 0.317,
+      "woba_bubble": -0.0
+    },
+    {
+      "name": "구본혁",
+      "babip": 0.307,
+      "woba": 0.303,
+      "xwOBA": 0.301,
+      "woba_bubble": 0.001
+    },
+    {
+      "name": "박해민",
+      "babip": 0.307,
+      "woba": 0.331,
+      "xwOBA": 0.327,
+      "woba_bubble": 0.005
+    },
+    {
+      "name": "김도영",
+      "babip": 0.306,
+      "woba": 0.45,
+      "xwOBA": 0.471,
+      "woba_bubble": -0.021
+    },
+    {
+      "name": "안재석",
+      "babip": 0.306,
+      "woba": 0.333,
+      "xwOBA": 0.349,
+      "woba_bubble": -0.016
+    },
+    {
+      "name": "김현수",
+      "babip": 0.305,
+      "woba": 0.344,
+      "xwOBA": 0.359,
+      "woba_bubble": -0.014
+    },
+    {
+      "name": "에레디아",
+      "babip": 0.303,
+      "woba": 0.351,
+      "xwOBA": 0.377,
+      "woba_bubble": -0.026
+    },
+    {
+      "name": "문보경",
+      "babip": 0.301,
+      "woba": 0.334,
+      "xwOBA": 0.348,
+      "woba_bubble": -0.014
+    },
+    {
+      "name": "블레인",
+      "babip": 0.301,
+      "woba": 0.329,
+      "xwOBA": 0.342,
+      "woba_bubble": -0.013
+    },
+    {
+      "name": "조형우",
+      "babip": 0.301,
+      "woba": 0.321,
+      "xwOBA": 0.333,
+      "woba_bubble": -0.012
+    },
+    {
+      "name": "전병우",
+      "babip": 0.3,
+      "woba": 0.342,
+      "xwOBA": 0.342,
+      "woba_bubble": 0.0
+    },
+    {
+      "name": "손성빈",
+      "babip": 0.3,
+      "woba": 0.325,
+      "xwOBA": 0.336,
+      "woba_bubble": -0.011
+    },
+    {
+      "name": "심우준",
+      "babip": 0.298,
+      "woba": 0.307,
+      "xwOBA": 0.309,
+      "woba_bubble": -0.001
+    },
+    {
+      "name": "이도윤",
+      "babip": 0.298,
+      "woba": 0.29,
+      "xwOBA": 0.306,
+      "woba_bubble": -0.016
+    },
+    {
+      "name": "김주원",
+      "babip": 0.298,
+      "woba": 0.35,
+      "xwOBA": 0.355,
+      "woba_bubble": -0.005
+    },
+    {
+      "name": "김태연",
+      "babip": 0.294,
+      "woba": 0.343,
+      "xwOBA": 0.351,
+      "woba_bubble": -0.008
+    },
+    {
+      "name": "권혁빈",
+      "babip": 0.293,
+      "woba": 0.248,
+      "xwOBA": 0.263,
+      "woba_bubble": -0.014
+    },
+    {
+      "name": "박승규",
+      "babip": 0.289,
+      "woba": 0.371,
+      "xwOBA": 0.393,
+      "woba_bubble": -0.022
+    },
+    {
+      "name": "신민재",
+      "babip": 0.287,
+      "woba": 0.281,
+      "xwOBA": 0.301,
+      "woba_bubble": -0.02
+    },
+    {
+      "name": "박찬혁",
+      "babip": 0.286,
+      "woba": 0.32,
+      "xwOBA": 0.327,
+      "woba_bubble": -0.008
+    },
+    {
+      "name": "안치홍",
+      "babip": 0.284,
+      "woba": 0.319,
+      "xwOBA": 0.339,
+      "woba_bubble": -0.021
+    },
+    {
+      "name": "한승택",
+      "babip": 0.283,
+      "woba": 0.273,
+      "xwOBA": 0.288,
+      "woba_bubble": -0.015
+    },
+    {
+      "name": "정수빈",
+      "babip": 0.283,
+      "woba": 0.308,
+      "xwOBA": 0.325,
+      "woba_bubble": -0.017
+    },
+    {
+      "name": "최지훈",
+      "babip": 0.275,
+      "woba": 0.314,
+      "xwOBA": 0.347,
+      "woba_bubble": -0.033
+    },
+    {
+      "name": "오지환",
+      "babip": 0.273,
+      "woba": 0.319,
+      "xwOBA": 0.34,
+      "woba_bubble": -0.022
+    },
+    {
+      "name": "김재환",
+      "babip": 0.271,
+      "woba": 0.33,
+      "xwOBA": 0.349,
+      "woba_bubble": -0.018
+    },
+    {
+      "name": "권희동",
+      "babip": 0.261,
+      "woba": 0.312,
+      "xwOBA": 0.34,
+      "woba_bubble": -0.028
+    },
+    {
+      "name": "박동원",
+      "babip": 0.257,
+      "woba": 0.326,
+      "xwOBA": 0.346,
+      "woba_bubble": -0.02
+    },
+    {
+      "name": "최주환",
+      "babip": 0.257,
+      "woba": 0.294,
+      "xwOBA": 0.324,
+      "woba_bubble": -0.031
+    },
+    {
+      "name": "전준우",
+      "babip": 0.245,
+      "woba": 0.251,
+      "xwOBA": 0.312,
+      "woba_bubble": -0.06
+    },
+    {
+      "name": "양의지",
+      "babip": 0.237,
+      "woba": 0.352,
+      "xwOBA": 0.396,
+      "woba_bubble": -0.044
+    },
+    {
+      "name": "장성우",
+      "babip": 0.229,
+      "woba": 0.348,
+      "xwOBA": 0.388,
+      "woba_bubble": -0.04
+    },
+    {
+      "name": "이재현",
+      "babip": 0.193,
+      "woba": 0.349,
+      "xwOBA": 0.395,
+      "woba_bubble": -0.046
+    }
+  ],
   "yoy_repeatability": {
     "pitchers": {
       "babip": {
@@ -495,6 +1492,7 @@
       {
         "name": "감보아",
         "tm": "롯데",
+        "is_foreign": true,
         "pc1": -2.793,
         "pc2": 1.174,
         "nn3_dist": 3.314,
@@ -506,6 +1504,7 @@
       {
         "name": "고영표",
         "tm": "KT",
+        "is_foreign": false,
         "pc1": 8.676,
         "pc2": -4.718,
         "nn3_dist": 8.793,
@@ -517,6 +1516,7 @@
       {
         "name": "곽빈",
         "tm": "두산",
+        "is_foreign": false,
         "pc1": -1.5,
         "pc2": 0.166,
         "nn3_dist": 1.634,
@@ -528,6 +1528,7 @@
       {
         "name": "구창모",
         "tm": "NC",
+        "is_foreign": false,
         "pc1": 0.111,
         "pc2": 0.823,
         "nn3_dist": 2.354,
@@ -539,6 +1540,7 @@
       {
         "name": "김건우",
         "tm": "SSG",
+        "is_foreign": false,
         "pc1": -1.906,
         "pc2": -1.426,
         "nn3_dist": 2.528,
@@ -550,6 +1552,7 @@
       {
         "name": "김광현",
         "tm": "SSG",
+        "is_foreign": false,
         "pc1": -1.222,
         "pc2": -0.662,
         "nn3_dist": 2.951,
@@ -561,6 +1564,7 @@
       {
         "name": "김도현",
         "tm": "KIA",
+        "is_foreign": false,
         "pc1": 1.146,
         "pc2": -0.591,
         "nn3_dist": 3.187,
@@ -572,6 +1576,7 @@
       {
         "name": "김윤하",
         "tm": "키움",
+        "is_foreign": false,
         "pc1": -1.907,
         "pc2": -1.253,
         "nn3_dist": 2.625,
@@ -583,6 +1588,7 @@
       {
         "name": "김진욱",
         "tm": "롯데",
+        "is_foreign": false,
         "pc1": -1.333,
         "pc2": 0.281,
         "nn3_dist": 2.136,
@@ -594,6 +1600,7 @@
       {
         "name": "나균안",
         "tm": "롯데",
+        "is_foreign": false,
         "pc1": -0.755,
         "pc2": -0.325,
         "nn3_dist": 2.504,
@@ -605,6 +1612,7 @@
       {
         "name": "네일",
         "tm": "KIA",
+        "is_foreign": true,
         "pc1": 3.306,
         "pc2": -0.153,
         "nn3_dist": 3.731,
@@ -616,6 +1624,7 @@
       {
         "name": "데이비슨",
         "tm": "롯데",
+        "is_foreign": true,
         "pc1": -1.245,
         "pc2": 1.585,
         "nn3_dist": 2.84,
@@ -627,6 +1636,7 @@
       {
         "name": "라일리",
         "tm": "NC",
+        "is_foreign": true,
         "pc1": -2.418,
         "pc2": 1.623,
         "nn3_dist": 2.6,
@@ -638,6 +1648,7 @@
       {
         "name": "레예스",
         "tm": "삼성",
+        "is_foreign": true,
         "pc1": 2.081,
         "pc2": 0.04,
         "nn3_dist": 2.676,
@@ -649,6 +1660,7 @@
       {
         "name": "로건",
         "tm": "NC",
+        "is_foreign": true,
         "pc1": 0.415,
         "pc2": 1.813,
         "nn3_dist": 2.688,
@@ -660,6 +1672,7 @@
       {
         "name": "로드리게스",
         "tm": "롯데",
+        "is_foreign": true,
         "pc1": -1.936,
         "pc2": 0.388,
         "nn3_dist": 1.682,
@@ -671,6 +1684,7 @@
       {
         "name": "로젠버그",
         "tm": "키움",
+        "is_foreign": true,
         "pc1": -0.227,
         "pc2": 0.455,
         "nn3_dist": 3.135,
@@ -682,6 +1696,7 @@
       {
         "name": "류현진",
         "tm": "한화",
+        "is_foreign": false,
         "pc1": 1.52,
         "pc2": 0.967,
         "nn3_dist": 2.864,
@@ -693,6 +1708,7 @@
       {
         "name": "문동주",
         "tm": "한화",
+        "is_foreign": false,
         "pc1": -1.847,
         "pc2": 0.494,
         "nn3_dist": 1.654,
@@ -704,6 +1720,7 @@
       {
         "name": "박세웅",
         "tm": "롯데",
+        "is_foreign": false,
         "pc1": -0.724,
         "pc2": -0.382,
         "nn3_dist": 2.176,
@@ -715,6 +1732,7 @@
       {
         "name": "반즈",
         "tm": "롯데",
+        "is_foreign": true,
         "pc1": 1.878,
         "pc2": -1.352,
         "nn3_dist": 3.017,
@@ -726,6 +1744,7 @@
       {
         "name": "벤자민",
         "tm": "KT",
+        "is_foreign": true,
         "pc1": -0.388,
         "pc2": -0.238,
         "nn3_dist": 3.304,
@@ -737,6 +1756,7 @@
       {
         "name": "비슬리",
         "tm": "롯데",
+        "is_foreign": true,
         "pc1": 0.439,
         "pc2": 1.064,
         "nn3_dist": 2.91,
@@ -748,6 +1768,7 @@
       {
         "name": "손주영",
         "tm": "LG",
+        "is_foreign": false,
         "pc1": -1.461,
         "pc2": 1.586,
         "nn3_dist": 2.936,
@@ -759,6 +1780,7 @@
       {
         "name": "송승기",
         "tm": "LG",
+        "is_foreign": false,
         "pc1": -2.009,
         "pc2": -0.779,
         "nn3_dist": 2.918,
@@ -770,6 +1792,7 @@
       {
         "name": "송영진",
         "tm": "SSG",
+        "is_foreign": false,
         "pc1": -1.47,
         "pc2": -1.529,
         "nn3_dist": 2.855,
@@ -781,6 +1804,7 @@
       {
         "name": "시라카와",
         "tm": "KIA",
+        "is_foreign": true,
         "pc1": -2.281,
         "pc2": -0.956,
         "nn3_dist": 2.449,
@@ -792,6 +1816,7 @@
       {
         "name": "신민혁",
         "tm": "NC",
+        "is_foreign": false,
         "pc1": 3.586,
         "pc2": 1.194,
         "nn3_dist": 4.31,
@@ -803,6 +1828,7 @@
       {
         "name": "안우진",
         "tm": "키움",
+        "is_foreign": false,
         "pc1": -2.327,
         "pc2": -0.665,
         "nn3_dist": 2.117,
@@ -814,6 +1840,7 @@
       {
         "name": "알칸타라",
         "tm": "키움",
+        "is_foreign": true,
         "pc1": 1.03,
         "pc2": 3.559,
         "nn3_dist": 3.61,
@@ -825,6 +1852,7 @@
       {
         "name": "앤더슨",
         "tm": "SSG",
+        "is_foreign": true,
         "pc1": -2.078,
         "pc2": -0.558,
         "nn3_dist": 2.941,
@@ -836,6 +1864,7 @@
       {
         "name": "양현종",
         "tm": "KIA",
+        "is_foreign": false,
         "pc1": -0.156,
         "pc2": -0.25,
         "nn3_dist": 2.768,
@@ -847,6 +1876,7 @@
       {
         "name": "엄상백",
         "tm": "KT",
+        "is_foreign": false,
         "pc1": 3.316,
         "pc2": 0.408,
         "nn3_dist": 3.787,
@@ -858,6 +1888,7 @@
       {
         "name": "에르난데스",
         "tm": "LG",
+        "is_foreign": true,
         "pc1": -0.345,
         "pc2": 0.284,
         "nn3_dist": 2.503,
@@ -869,6 +1900,7 @@
       {
         "name": "엔스",
         "tm": "LG",
+        "is_foreign": true,
         "pc1": -0.525,
         "pc2": 0.944,
         "nn3_dist": 2.406,
@@ -880,6 +1912,7 @@
       {
         "name": "엘리아스",
         "tm": "SSG",
+        "is_foreign": true,
         "pc1": 0.722,
         "pc2": 1.661,
         "nn3_dist": 2.937,
@@ -891,6 +1924,7 @@
       {
         "name": "오원석",
         "tm": "KT",
+        "is_foreign": false,
         "pc1": -0.289,
         "pc2": -0.923,
         "nn3_dist": 2.589,
@@ -902,6 +1936,7 @@
       {
         "name": "올러",
         "tm": "KIA",
+        "is_foreign": true,
         "pc1": -0.242,
         "pc2": 0.857,
         "nn3_dist": 2.679,
@@ -913,6 +1948,7 @@
       {
         "name": "와이스",
         "tm": "한화",
+        "is_foreign": true,
         "pc1": -1.145,
         "pc2": 0.537,
         "nn3_dist": 2.149,
@@ -924,6 +1960,7 @@
       {
         "name": "왕옌청",
         "tm": "한화",
+        "is_foreign": true,
         "pc1": 0.266,
         "pc2": 0.908,
         "nn3_dist": 3.292,
@@ -935,6 +1972,7 @@
       {
         "name": "원태인",
         "tm": "삼성",
+        "is_foreign": false,
         "pc1": 0.959,
         "pc2": 0.405,
         "nn3_dist": 2.574,
@@ -946,6 +1984,7 @@
       {
         "name": "웰스",
         "tm": "LG",
+        "is_foreign": true,
         "pc1": 0.133,
         "pc2": 1.727,
         "nn3_dist": 2.838,
@@ -957,6 +1996,7 @@
       {
         "name": "윌커슨",
         "tm": "롯데",
+        "is_foreign": true,
         "pc1": 1.922,
         "pc2": 2.046,
         "nn3_dist": 3.085,
@@ -968,6 +2008,7 @@
       {
         "name": "윤영철",
         "tm": "KIA",
+        "is_foreign": false,
         "pc1": -1.723,
         "pc2": -2.947,
         "nn3_dist": 3.311,
@@ -979,6 +2020,7 @@
       {
         "name": "이민석",
         "tm": "롯데",
+        "is_foreign": false,
         "pc1": -1.85,
         "pc2": -1.455,
         "nn3_dist": 3.371,
@@ -990,6 +2032,7 @@
       {
         "name": "이승현",
         "tm": "삼성",
+        "is_foreign": false,
         "pc1": -0.77,
         "pc2": -0.522,
         "nn3_dist": 2.73,
@@ -1001,6 +2044,7 @@
       {
         "name": "이의리",
         "tm": "KIA",
+        "is_foreign": false,
         "pc1": -3.891,
         "pc2": -3.178,
         "nn3_dist": 4.207,
@@ -1012,6 +2056,7 @@
       {
         "name": "이재학",
         "tm": "NC",
+        "is_foreign": false,
         "pc1": 1.699,
         "pc2": -2.132,
         "nn3_dist": 3.986,
@@ -1023,6 +2068,7 @@
       {
         "name": "임찬규",
         "tm": "LG",
+        "is_foreign": false,
         "pc1": 1.112,
         "pc2": 0.129,
         "nn3_dist": 3.19,
@@ -1034,6 +2080,7 @@
       {
         "name": "잭로그",
         "tm": "두산",
+        "is_foreign": true,
         "pc1": 3.721,
         "pc2": 1.058,
         "nn3_dist": 3.296,
@@ -1045,6 +2092,7 @@
       {
         "name": "최민준",
         "tm": "SSG",
+        "is_foreign": false,
         "pc1": -1.17,
         "pc2": -2.368,
         "nn3_dist": 2.881,
@@ -1056,6 +2104,7 @@
       {
         "name": "최승용",
         "tm": "두산",
+        "is_foreign": false,
         "pc1": -1.048,
         "pc2": 0.184,
         "nn3_dist": 2.206,
@@ -1067,6 +2116,7 @@
       {
         "name": "최원준",
         "tm": "두산",
+        "is_foreign": false,
         "pc1": 1.556,
         "pc2": -3.741,
         "nn3_dist": 4.834,
@@ -1078,6 +2128,7 @@
       {
         "name": "최원태",
         "tm": "삼성",
+        "is_foreign": false,
         "pc1": 0.349,
         "pc2": -0.838,
         "nn3_dist": 2.5,
@@ -1089,6 +2140,7 @@
       {
         "name": "켈리",
         "tm": "LG",
+        "is_foreign": true,
         "pc1": 0.38,
         "pc2": 1.526,
         "nn3_dist": 3.187,
@@ -1100,6 +2152,7 @@
       {
         "name": "코너",
         "tm": "삼성",
+        "is_foreign": true,
         "pc1": 1.452,
         "pc2": 0.982,
         "nn3_dist": 3.213,
@@ -1111,6 +2164,7 @@
       {
         "name": "콜어빈",
         "tm": "두산",
+        "is_foreign": true,
         "pc1": -1.011,
         "pc2": -1.115,
         "nn3_dist": 3.1,
@@ -1122,6 +2176,7 @@
       {
         "name": "쿠에바스",
         "tm": "KT",
+        "is_foreign": true,
         "pc1": 1.083,
         "pc2": -0.452,
         "nn3_dist": 2.844,
@@ -1133,6 +2188,7 @@
       {
         "name": "테일러",
         "tm": "NC",
+        "is_foreign": true,
         "pc1": 1.436,
         "pc2": -1.163,
         "nn3_dist": 2.94,
@@ -1144,6 +2200,7 @@
       {
         "name": "토다",
         "tm": "NC",
+        "is_foreign": true,
         "pc1": -0.65,
         "pc2": 1.127,
         "nn3_dist": 2.901,
@@ -1155,6 +2212,7 @@
       {
         "name": "톨허스트",
         "tm": "LG",
+        "is_foreign": true,
         "pc1": -0.153,
         "pc2": 1.996,
         "nn3_dist": 2.553,
@@ -1166,6 +2224,7 @@
       {
         "name": "폰세",
         "tm": "한화",
+        "is_foreign": true,
         "pc1": -0.539,
         "pc2": 1.763,
         "nn3_dist": 3.348,
@@ -1177,6 +2236,7 @@
       {
         "name": "하영민",
         "tm": "키움",
+        "is_foreign": false,
         "pc1": -0.046,
         "pc2": -0.232,
         "nn3_dist": 2.226,
@@ -1188,6 +2248,7 @@
       {
         "name": "하트",
         "tm": "NC",
+        "is_foreign": true,
         "pc1": 3.06,
         "pc2": 0.551,
         "nn3_dist": 2.811,
@@ -1199,6 +2260,7 @@
       {
         "name": "헤이수스",
         "tm": "키움",
+        "is_foreign": true,
         "pc1": 0.89,
         "pc2": 0.79,
         "nn3_dist": 3.068,
@@ -1210,6 +2272,7 @@
       {
         "name": "화이트",
         "tm": "SSG",
+        "is_foreign": true,
         "pc1": -0.813,
         "pc2": 0.402,
         "nn3_dist": 1.991,
@@ -1221,6 +2284,7 @@
       {
         "name": "황동하",
         "tm": "KIA",
+        "is_foreign": false,
         "pc1": -0.375,
         "pc2": -0.946,
         "nn3_dist": 2.092,
@@ -1232,6 +2296,7 @@
       {
         "name": "황준서",
         "tm": "한화",
+        "is_foreign": false,
         "pc1": -1.929,
         "pc2": -1.577,
         "nn3_dist": 2.88,
@@ -1243,6 +2308,7 @@
       {
         "name": "후라도",
         "tm": "삼성",
+        "is_foreign": true,
         "pc1": 2.256,
         "pc2": 1.928,
         "nn3_dist": 3.502,
@@ -1262,6 +2328,7 @@
       {
         "name": "강민호",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.453,
         "pc2": 0.589,
@@ -1274,6 +2341,7 @@
       {
         "name": "강백호",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -1.286,
         "pc2": 1.325,
@@ -1286,6 +2354,7 @@
       {
         "name": "강승호",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -2.054,
         "pc2": -1.779,
@@ -1298,6 +2367,7 @@
       {
         "name": "고명준",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -1.424,
         "pc2": -1.635,
@@ -1310,6 +2380,7 @@
       {
         "name": "고승민",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 0.524,
         "pc2": 0.873,
@@ -1322,6 +2393,7 @@
       {
         "name": "구본혁",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 2.41,
         "pc2": -0.942,
@@ -1334,6 +2406,7 @@
       {
         "name": "구자욱",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -1.476,
         "pc2": 3.383,
@@ -1346,6 +2419,7 @@
       {
         "name": "권동진",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -0.007,
         "pc2": -0.96,
@@ -1358,6 +2432,7 @@
       {
         "name": "권희동",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 2.294,
         "pc2": 3.325,
@@ -1370,6 +2445,7 @@
       {
         "name": "김건희",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -1.35,
         "pc2": -2.379,
@@ -1382,6 +2458,7 @@
       {
         "name": "김기연",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.655,
         "pc2": -2.034,
@@ -1394,6 +2471,7 @@
       {
         "name": "김도영",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -3.261,
         "pc2": 3.748,
@@ -1406,6 +2484,7 @@
       {
         "name": "김민석",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 0.975,
         "pc2": -0.524,
@@ -1418,6 +2497,7 @@
       {
         "name": "김민혁",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.223,
         "pc2": -0.192,
@@ -1430,6 +2510,7 @@
       {
         "name": "김상수",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 3.035,
         "pc2": 0.961,
@@ -1442,6 +2523,7 @@
       {
         "name": "김선빈",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 3.433,
         "pc2": 1.226,
@@ -1454,6 +2536,7 @@
       {
         "name": "김성욱",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.04,
         "pc2": -0.973,
@@ -1466,6 +2549,7 @@
       {
         "name": "김성윤",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.339,
         "pc2": 0.898,
@@ -1478,6 +2562,7 @@
       {
         "name": "김영웅",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -3.084,
         "pc2": -1.21,
@@ -1490,6 +2575,7 @@
       {
         "name": "김재환",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -2.903,
         "pc2": 1.141,
@@ -1502,6 +2588,7 @@
       {
         "name": "김주원",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -0.214,
         "pc2": 0.722,
@@ -1514,6 +2601,7 @@
       {
         "name": "김지찬",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 4.205,
         "pc2": 1.055,
@@ -1526,6 +2614,7 @@
       {
         "name": "김태군",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 1.839,
         "pc2": -1.16,
@@ -1538,6 +2627,7 @@
       {
         "name": "김태연",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.224,
         "pc2": -0.388,
@@ -1550,6 +2640,7 @@
       {
         "name": "김태진",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.939,
         "pc2": -3.388,
@@ -1562,6 +2653,7 @@
       {
         "name": "김헌곤",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 1.556,
         "pc2": -0.925,
@@ -1574,6 +2666,7 @@
       {
         "name": "김현수",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 0.714,
         "pc2": 1.196,
@@ -1586,6 +2679,7 @@
       {
         "name": "김형준",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -3.02,
         "pc2": -0.348,
@@ -1598,6 +2692,7 @@
       {
         "name": "김혜성",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.188,
         "pc2": 0.874,
@@ -1610,6 +2705,7 @@
       {
         "name": "김호령",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.789,
         "pc2": -1.199,
@@ -1622,6 +2718,7 @@
       {
         "name": "김휘집",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.151,
         "pc2": 0.541,
@@ -1634,6 +2731,7 @@
       {
         "name": "나성범",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -3.448,
         "pc2": 0.641,
@@ -1646,6 +2744,7 @@
       {
         "name": "나승엽",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 0.917,
         "pc2": 2.61,
@@ -1658,6 +2757,7 @@
       {
         "name": "노시환",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -2.133,
         "pc2": 0.817,
@@ -1670,6 +2770,7 @@
       {
         "name": "데이비슨",
         "tm": "NC",
+        "is_foreign": true,
         "stand": "R",
         "pc1": -5.494,
         "pc2": 0.289,
@@ -1682,6 +2783,7 @@
       {
         "name": "디아즈",
         "tm": "삼성",
+        "is_foreign": true,
         "stand": "L",
         "pc1": -2.428,
         "pc2": 2.408,
@@ -1694,6 +2796,7 @@
       {
         "name": "레이예스",
         "tm": "롯데",
+        "is_foreign": true,
         "stand": "L",
         "pc1": -1.009,
         "pc2": 0.462,
@@ -1706,6 +2809,7 @@
       {
         "name": "로하스",
         "tm": "KT",
+        "is_foreign": true,
         "stand": "L",
         "pc1": -1.441,
         "pc2": 2.796,
@@ -1718,6 +2822,7 @@
       {
         "name": "류지혁",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.659,
         "pc2": -0.276,
@@ -1730,6 +2835,7 @@
       {
         "name": "문보경",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -0.419,
         "pc2": 1.815,
@@ -1742,6 +2848,7 @@
       {
         "name": "문상철",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -1.344,
         "pc2": 0.314,
@@ -1754,6 +2861,7 @@
       {
         "name": "문성주",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 3.018,
         "pc2": 1.005,
@@ -1766,6 +2874,7 @@
       {
         "name": "문현빈",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 0.622,
         "pc2": 0.007,
@@ -1778,6 +2887,7 @@
       {
         "name": "박건우",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.899,
         "pc2": 1.021,
@@ -1790,6 +2900,7 @@
       {
         "name": "박동원",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -1.984,
         "pc2": 0.268,
@@ -1802,6 +2913,7 @@
       {
         "name": "박민우",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.164,
         "pc2": 1.654,
@@ -1814,6 +2926,7 @@
       {
         "name": "박병호",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -3.874,
         "pc2": 0.58,
@@ -1826,6 +2939,7 @@
       {
         "name": "박성한",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.372,
         "pc2": 3.007,
@@ -1838,6 +2952,7 @@
       {
         "name": "박승규",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.261,
         "pc2": 1.672,
@@ -1850,6 +2965,7 @@
       {
         "name": "박승욱",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -0.872,
         "pc2": -1.702,
@@ -1862,6 +2978,7 @@
       {
         "name": "박재현",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -1.218,
         "pc2": -2.064,
@@ -1874,6 +2991,7 @@
       {
         "name": "박주홍",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 0.007,
         "pc2": -0.653,
@@ -1886,6 +3004,7 @@
       {
         "name": "박준순",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -1.358,
         "pc2": -2.4,
@@ -1898,6 +3017,7 @@
       {
         "name": "박찬호",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 2.549,
         "pc2": 0.268,
@@ -1910,6 +3030,7 @@
       {
         "name": "박해민",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.805,
         "pc2": 0.22,
@@ -1922,6 +3043,7 @@
       {
         "name": "배정대",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.17,
         "pc2": -1.044,
@@ -1934,6 +3056,7 @@
       {
         "name": "서건창",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.984,
         "pc2": 2.305,
@@ -1946,6 +3069,7 @@
       {
         "name": "서호철",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.408,
         "pc2": -2.359,
@@ -1958,6 +3082,7 @@
       {
         "name": "소크라테스",
         "tm": "KIA",
+        "is_foreign": true,
         "stand": "L",
         "pc1": -1.323,
         "pc2": 0.425,
@@ -1970,6 +3095,7 @@
       {
         "name": "손성빈",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.514,
         "pc2": -1.691,
@@ -1982,6 +3108,7 @@
       {
         "name": "손아섭",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.487,
         "pc2": -1.305,
@@ -1994,6 +3121,7 @@
       {
         "name": "손호영",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.748,
         "pc2": -2.222,
@@ -2006,6 +3134,7 @@
       {
         "name": "송성문",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -0.422,
         "pc2": 2.457,
@@ -2018,6 +3147,7 @@
       {
         "name": "송찬의",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -1.982,
         "pc2": -0.842,
@@ -2030,6 +3160,7 @@
       {
         "name": "신민재",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 3.476,
         "pc2": 0.84,
@@ -2042,6 +3173,7 @@
       {
         "name": "심우준",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 1.438,
         "pc2": -1.377,
@@ -2054,6 +3186,7 @@
       {
         "name": "안상현",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.201,
         "pc2": -2.206,
@@ -2066,6 +3199,7 @@
       {
         "name": "안재석",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -0.605,
         "pc2": -0.586,
@@ -2078,6 +3212,7 @@
       {
         "name": "안치홍",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 1.447,
         "pc2": -0.392,
@@ -2090,6 +3225,7 @@
       {
         "name": "안현민",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.573,
         "pc2": 4.547,
@@ -2102,6 +3238,7 @@
       {
         "name": "양석환",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -2.587,
         "pc2": -1.26,
@@ -2114,6 +3251,7 @@
       {
         "name": "양의지",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.226,
         "pc2": 1.589,
@@ -2126,6 +3264,7 @@
       {
         "name": "에레디아",
         "tm": "SSG",
+        "is_foreign": true,
         "stand": "R",
         "pc1": -1.531,
         "pc2": -0.637,
@@ -2138,6 +3277,7 @@
       {
         "name": "오명진",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -0.65,
         "pc2": -1.622,
@@ -2150,6 +3290,7 @@
       {
         "name": "오선우",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -2.952,
         "pc2": -1.224,
@@ -2162,6 +3303,7 @@
       {
         "name": "오스틴",
         "tm": "LG",
+        "is_foreign": true,
         "stand": "R",
         "pc1": -1.334,
         "pc2": 3.613,
@@ -2174,6 +3316,7 @@
       {
         "name": "오윤석",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.266,
         "pc2": -0.666,
@@ -2186,6 +3329,7 @@
       {
         "name": "오지환",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -1.13,
         "pc2": -0.197,
@@ -2198,6 +3342,7 @@
       {
         "name": "오태곤",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -1.758,
         "pc2": -0.781,
@@ -2210,6 +3355,7 @@
       {
         "name": "유강남",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.299,
         "pc2": -1.679,
@@ -2222,6 +3368,7 @@
       {
         "name": "윤동희",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.136,
         "pc2": 1.354,
@@ -2234,6 +3381,7 @@
       {
         "name": "이도윤",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.134,
         "pc2": -2.209,
@@ -2246,6 +3394,7 @@
       {
         "name": "이성규",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -3.843,
         "pc2": -0.564,
@@ -2258,6 +3407,7 @@
       {
         "name": "이우성",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.877,
         "pc2": -0.094,
@@ -2270,6 +3420,7 @@
       {
         "name": "이원석",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 1.518,
         "pc2": -1.215,
@@ -2282,6 +3433,7 @@
       {
         "name": "이유찬",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 1.499,
         "pc2": -1.34,
@@ -2294,6 +3446,7 @@
       {
         "name": "이재현",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.345,
         "pc2": 1.878,
@@ -2306,6 +3459,7 @@
       {
         "name": "이주형",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -0.803,
         "pc2": -1.15,
@@ -2318,6 +3472,7 @@
       {
         "name": "이지영",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 2.169,
         "pc2": -2.755,
@@ -2330,6 +3485,7 @@
       {
         "name": "이진영",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.469,
         "pc2": 0.098,
@@ -2342,6 +3498,7 @@
       {
         "name": "임병욱",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -3.195,
         "pc2": -3.459,
@@ -2354,6 +3511,7 @@
       {
         "name": "임지열",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.827,
         "pc2": -1.251,
@@ -2366,6 +3524,7 @@
       {
         "name": "장두성",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.747,
         "pc2": -2.011,
@@ -2378,6 +3537,7 @@
       {
         "name": "장성우",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.011,
         "pc2": 2.298,
@@ -2390,6 +3550,7 @@
       {
         "name": "장진혁",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -1.415,
         "pc2": -0.629,
@@ -2402,6 +3563,7 @@
       {
         "name": "전민재",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.369,
         "pc2": -2.18,
@@ -2414,6 +3576,7 @@
       {
         "name": "전병우",
         "tm": "삼성",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -1.232,
         "pc2": 0.787,
@@ -2426,6 +3589,7 @@
       {
         "name": "전준우",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.019,
         "pc2": -0.143,
@@ -2438,6 +3602,7 @@
       {
         "name": "정수빈",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.656,
         "pc2": 0.686,
@@ -2450,6 +3615,7 @@
       {
         "name": "정준재",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.733,
         "pc2": -0.228,
@@ -2462,6 +3628,7 @@
       {
         "name": "정훈",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.62,
         "pc2": -0.375,
@@ -2474,6 +3641,7 @@
       {
         "name": "조수행",
         "tm": "두산",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.448,
         "pc2": -0.24,
@@ -2486,6 +3654,7 @@
       {
         "name": "조형우",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.436,
         "pc2": -2.088,
@@ -2498,6 +3667,7 @@
       {
         "name": "채은성",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -1.152,
         "pc2": -0.207,
@@ -2510,6 +3680,7 @@
       {
         "name": "천성호",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 0.777,
         "pc2": -1.488,
@@ -2522,6 +3693,7 @@
       {
         "name": "천재환",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -0.113,
         "pc2": -1.566,
@@ -2534,6 +3706,7 @@
       {
         "name": "최원준",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.493,
         "pc2": 0.74,
@@ -2546,6 +3719,7 @@
       {
         "name": "최인호",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.939,
         "pc2": 0.899,
@@ -2558,6 +3732,7 @@
       {
         "name": "최재훈",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 2.781,
         "pc2": 0.723,
@@ -2570,6 +3745,7 @@
       {
         "name": "최정",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "R",
         "pc1": -3.414,
         "pc2": 1.896,
@@ -2582,6 +3758,7 @@
       {
         "name": "최정원",
         "tm": "NC",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.253,
         "pc2": -0.506,
@@ -2594,6 +3771,7 @@
       {
         "name": "최주환",
         "tm": "키움",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.586,
         "pc2": -0.34,
@@ -2606,6 +3784,7 @@
       {
         "name": "최지훈",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.358,
         "pc2": -0.118,
@@ -2618,6 +3797,7 @@
       {
         "name": "최형우",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -1.474,
         "pc2": 1.613,
@@ -2630,6 +3810,7 @@
       {
         "name": "케이브",
         "tm": "두산",
+        "is_foreign": true,
         "stand": "L",
         "pc1": -0.932,
         "pc2": -0.389,
@@ -2642,6 +3823,7 @@
       {
         "name": "페라자",
         "tm": "한화",
+        "is_foreign": true,
         "stand": "L",
         "pc1": -2.031,
         "pc2": 1.925,
@@ -2654,6 +3836,7 @@
       {
         "name": "하주석",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -1.437,
         "pc2": -3.35,
@@ -2666,6 +3849,7 @@
       {
         "name": "한유섬",
         "tm": "SSG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": -1.723,
         "pc2": -0.038,
@@ -2678,6 +3862,7 @@
       {
         "name": "한준수",
         "tm": "KIA",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 0.727,
         "pc2": 1.13,
@@ -2690,6 +3875,7 @@
       {
         "name": "허경민",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 3.364,
         "pc2": 1.185,
@@ -2702,6 +3888,7 @@
       {
         "name": "홍창기",
         "tm": "LG",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 2.094,
         "pc2": 3.162,
@@ -2714,6 +3901,7 @@
       {
         "name": "황성빈",
         "tm": "롯데",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.742,
         "pc2": -1.412,
@@ -2726,6 +3914,7 @@
       {
         "name": "황영묵",
         "tm": "한화",
+        "is_foreign": false,
         "stand": "L",
         "pc1": 1.845,
         "pc2": -1.049,
@@ -2738,6 +3927,7 @@
       {
         "name": "황재균",
         "tm": "KT",
+        "is_foreign": false,
         "stand": "R",
         "pc1": 0.688,
         "pc2": -0.624,
@@ -2750,6 +3940,7 @@
       {
         "name": "힐리어드",
         "tm": "KT",
+        "is_foreign": true,
         "stand": "L",
         "pc1": -4.959,
         "pc2": 2.38,

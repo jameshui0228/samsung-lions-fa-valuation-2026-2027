@@ -1,541 +1,528 @@
 #!/usr/bin/env python3
 """
-Generates 4 crisp editorial data-analyst charts (SVG + 2.5x Retina PNG via Chrome Headless + PyMuPDF)
-for the KU-SDA Magazine flagship Samsung Lions feature:
-"전광판이 원태인과 구자욱을 정반대로 속이고 있다 — 88만 구 3D 스터프·기대성적(xStats)·벡터 임베딩으로 푼
- 삼성 라이온즈 FA 2인의 진짜 가치와 2027 시뮬레이션"
+Authentic Python / Matplotlib Data-Analyst Figures for Samsung Lions FA Valuation (2023-2026 KBO).
+Clean Tufte / FanGraphs / R&D notebook aesthetic — zero infographic pill boxes, zero AI templates.
+Outputs high-DPI PNG (240 DPI) + crisp SVG to KU_SDA_매거진_삼성FA가치평가/charts/.
 """
-import html as html_lib
 import json
 import os
 import pathlib
-import subprocess
-import fitz
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+from matplotlib import font_manager
+from scipy.stats import gaussian_kde, norm
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-DATA_DIR = REPO_ROOT / "outputs" / "data"
-CHART_DIR = REPO_ROOT / "magazine" / "charts"
-CHART_DIR.mkdir(parents=True, exist_ok=True)
-TMP_DIR = REPO_ROOT / ".tmp_charts"
-TMP_DIR.mkdir(parents=True, exist_ok=True)
+SCRATCH = REPO_ROOT / "outputs" / "data"
 FONTS_DIR = pathlib.Path(os.environ.get("PRETENDARD_FONT_DIR", "./fonts"))
+OUT_DIR = REPO_ROOT / "magazine" / "charts"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-data = json.loads((DATA_DIR / "samsung_fa_valuation_verified.json").read_text(encoding="utf-8"))
+# Register Pretendard fonts cleanly in Matplotlib
+for ttf in sorted(FONTS_DIR.glob("Pretendard-*.ttf")):
+    font_manager.fontManager.addfont(str(ttf))
 
-# Editorial Palette (KU-SDA Crisp White + Samsung Royal Blue Accent)
-BG = "#FFFFFF"
-INK = "#16181D"
-MUTED = "#5A6270"
-LIGHT = "#858E9B"
-GRID = "#E6E9EF"
-RULE = "#C5CCD6"
-BLUE = "#074CA1"       # Samsung Lions Royal Blue
-NAVY = "#142A4F"       # Deep editorial navy
-BLUE_SOFT = "#B8CFE8"
-CRIMSON = "#B03A2E"    # Signal / Alert crimson
-CRIMSON_SOFT = "#E5B3AD"
-AMBER = "#B86B11"
-STONE = "#8C96A5"
-STONE_LIGHT = "#D5DBE3"
-SUBTLE_BG = "#F6F8FB"
-FONT = "Pretendard, -apple-system, BlinkMacSystemFont, sans-serif"
+plt.rcParams.update({
+    "font.family": "Pretendard",
+    "axes.unicode_minus": False,
+    "figure.facecolor": "#FFFFFF",
+    "axes.facecolor": "#FFFFFF",
+    "axes.edgecolor": "#4B5563",
+    "axes.linewidth": 0.8,
+    "xtick.color": "#4B5563",
+    "ytick.color": "#4B5563",
+    "xtick.labelsize": 9.2,
+    "ytick.labelsize": 9.2,
+    "text.color": "#1A1D24",
+    "grid.color": "#E5E9F0",
+    "grid.linestyle": "--",
+    "grid.linewidth": 0.7,
+    "svg.fonttype": "path",
+})
+
+# Understated Statistical Palette
+BLUE = "#0B55A6"        # Samsung focus
+NAVY = "#1E2D44"        # Secondary dark
+BRICK = "#B83B33"       # Divergence / alert
+AMBER = "#C67B1E"       # Foreign starter markers
+SLATE = "#64748B"       # Muted annotation
+GREY = "#94A3B8"        # League background
+LIGHT_GREY = "#CBD5E1"  # Soft fills
+
+data = json.loads((SCRATCH / "samsung_fa_valuation_verified.json").read_text(encoding="utf-8"))
 
 
-def esc(s):
-    return html_lib.escape(str(s))
+def clean_ax(ax, grid_axis="y"):
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color("#94A3B8")
+    ax.spines["bottom"].set_color("#94A3B8")
+    ax.tick_params(direction="out", length=3.5, width=0.8, colors="#4B5563")
+    if grid_axis:
+        ax.grid(True, axis=grid_axis, zorder=0)
+        ax.set_axisbelow(True)
 
 
-def svg_wrap(w, h, body):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" style="font-family:{FONT};background:{BG};">{body}</svg>'
-
-
-def render_svg_to_png(name: str, svg_str: str, w: int, h: int):
-    svg_path = CHART_DIR / f"{name}.svg"
-    svg_path.write_text(svg_str, encoding="utf-8")
-
-    html_doc = f"""<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><style>
-@font-face {{ font-family: 'Pretendard'; src: url('file://{FONTS_DIR}/Pretendard-Regular.ttf') format('truetype'); font-weight: 400; }}
-@font-face {{ font-family: 'Pretendard'; src: url('file://{FONTS_DIR}/Pretendard-Medium.ttf') format('truetype'); font-weight: 500; }}
-@font-face {{ font-family: 'Pretendard'; src: url('file://{FONTS_DIR}/Pretendard-SemiBold.ttf') format('truetype'); font-weight: 600; }}
-@font-face {{ font-family: 'Pretendard'; src: url('file://{FONTS_DIR}/Pretendard-Bold.ttf') format('truetype'); font-weight: 700; }}
-@page {{ size: {w}px {h}px; margin: 0; }}
-html, body {{ margin: 0; padding: 0; width: {w}px; height: {h}px; background: #FFFFFF; overflow: hidden; }}
-svg {{ display: block; width: {w}px; height: {h}px; }}
-</style></head><body>{svg_str}</body></html>"""
-
-    html_path = TMP_DIR / f"{name}.html"
-    pdf_path = TMP_DIR / f"{name}.pdf"
-    png_path = CHART_DIR / f"{name}.png"
-    html_path.write_text(html_doc, encoding="utf-8")
-
-    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-    subprocess.run([
-        chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
-        "--no-pdf-header-footer", f"--print-to-pdf={pdf_path}",
-        f"file://{html_path}"
-    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    doc = fitz.open(str(pdf_path))
-    pix = doc[0].get_pixmap(matrix=fitz.Matrix(2.5, 2.5), alpha=False)
-    pix.save(str(png_path))
-    doc.close()
-    print(f"Rendered {name}: {pix.width}x{pix.height} px")
+def save_fig(fig, name: str):
+    png_p = OUT_DIR / f"{name}.png"
+    svg_p = OUT_DIR / f"{name}.svg"
+    fig.savefig(png_p, dpi=240, bbox_inches="tight", pad_inches=0.18, facecolor="#FFFFFF")
+    fig.savefig(svg_p, bbox_inches="tight", pad_inches=0.18, facecolor="#FFFFFF")
+    plt.close(fig)
+    print(f"Saved {name}: {png_p.stat().st_size//1024} KB (PNG) / {svg_p.stat().st_size//1024} KB (SVG)")
 
 
 # ==============================================================================
-# FIG 1: The Mirror-Image Market Mispricing (Won Tae-in ERA vs xERA | Gu Ja-wook wOBA vs xwOBA)
+# FIG 1: 2x2 Diagnostic Panel — Surface vs Expected Process & 2026 League Context
 # ==============================================================================
 def build_fig1():
-    W, H = 760, 445
-    parts = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
-
-    parts.append(f'<text x="24" y="30" font-size="11" font-weight="700" fill="{BLUE}" letter-spacing="0.06em">FIG 01 · MIRROR-IMAGE MARKET MISPRICING</text>')
-    parts.append(f'<text x="24" y="53" font-size="18.2" font-weight="700" fill="{INK}">전광판은 원태인과 구자욱을 정반대로 속이고 있다 (2023–2026)</text>')
-    parts.append(f'<text x="24" y="72" font-size="11.2" fill="{MUTED}">표면 성적(실선) 대 프로세스 기대성적(파란선): 원태인은 역대급 불운 저평가(좌), 구자욱은 진화+BABIP 거품(우)</text>')
-    parts.append(f'<line x1="24" y1="84" x2="{W-24}" y2="84" stroke="{RULE}" stroke-width="0.8"/>')
-
+    fig, axes = plt.subplots(2, 2, figsize=(10.6, 7.1), gridspec_kw={"hspace": 0.42, "wspace": 0.28})
     years = [2023, 2024, 2025, 2026]
     wt = {r["year"]: r for r in data["won_taein"]["seasons"]}
     gu = {r["year"]: r for r in data["gu_jawook"]["seasons"]}
 
-    # --- PANEL A: Won Tae-in ERA vs xERA & FIP (Inverted? No, standard ERA axis: lower is better, clearly labeled!) ---
-    lx0, ly0, lw, lh = 56, 130, 306, 202
-    parts.append(f'<text x="24" y="106" font-size="12.5" font-weight="700" fill="{INK}">A. 원태인: 표면 ERA vs 기대 xERA · FIP</text>')
+    # (a) Won Tae-in ERA vs xERA & FIP
+    ax = axes[0, 0]
+    clean_ax(ax, "y")
+    era = [wt[y]["ERA"] for y in years]
+    xera = [wt[y]["xERA"] for y in years]
+    fip = [wt[y]["FIP"] for y in years]
 
-    emin, emax = 2.8, 5.0
-    def wx(i): return lx0 + 26 + i * (lw - 52) / 3.0
-    def wy(v): return ly0 + lh - (v - emin) / (emax - emin) * lh
+    ax.plot(years, fip, color="#8FA9C9", ls="--", lw=1.6, marker="o", ms=4.5, mfc="#FFFFFF", mec=NAVY, mew=1.1, label="FIP", zorder=3)
+    ax.plot(years, xera, color=BLUE, lw=2.3, marker="o", ms=5.8, label="기대 xERA", zorder=4)
+    ax.plot(years, era, color=BRICK, lw=2.3, marker="o", ms=5.8, label="실제 ERA", zorder=5)
+    ax.fill_between(years, xera, era, where=np.array(era) > np.array(xera), interpolate=True, color=BRICK, alpha=0.13, zorder=2)
 
-    # Highlight 2026 luck gap band
-    x26 = wx(3)
-    y_era26, y_xera26 = wy(wt[2026]["ERA"]), wy(wt[2026]["xERA"])
-    parts.append(f'<rect x="{x26-18:.1f}" y="{y_era26:.1f}" width="36" height="{y_xera26 - y_era26:.1f}" fill="#FDF2F1" rx="3"/>')
+    ax.annotate("ERA 4.52", xy=(2026, era[-1]), xytext=(2026.09, era[-1]), va="center", ha="left", fontsize=8.6, fontweight="bold", color=BRICK)
+    ax.annotate("xERA 3.56", xy=(2026, xera[-1]), xytext=(2026.09, xera[-1] + 0.04), va="center", ha="left", fontsize=8.6, fontweight="bold", color=BLUE)
+    ax.annotate("FIP 3.46", xy=(2026, fip[-1]), xytext=(2026.09, fip[-1] - 0.10), va="center", ha="left", fontsize=8.2, color=NAVY)
+    ax.text(2025.84, 4.02, "+0.96", fontsize=8.3, fontweight="bold", color=BRICK, ha="center")
 
-    for gv in [3.0, 3.5, 4.0, 4.5, 5.0]:
-        gy = wy(gv)
-        parts.append(f'<line x1="{lx0}" y1="{gy:.1f}" x2="{lx0+lw}" y2="{gy:.1f}" stroke="{GRID}" stroke-width="0.9"/>')
-        parts.append(f'<text x="{lx0-7}" y="{gy+3.5:.1f}" text-anchor="end" font-size="9.5" fill="{MUTED}">{gv:.1f}</text>')
-    parts.append(f'<text x="{lx0}" y="{ly0-9}" text-anchor="start" font-size="8.8" font-weight="700" fill="{MUTED}">ERA (낮을수록 우수)</text>')
+    ax.set_title("(a) 원태인 연도별 실제 ERA 대 기대 xERA · FIP", loc="left", fontsize=10.5, fontweight="bold", pad=10)
+    ax.set_xticks(years)
+    ax.set_xlim(2022.82, 2026.82)
+    ax.set_ylim(2.9, 5.05)
+    ax.set_ylabel("평균자책점 (낮을수록 우수)", fontsize=8.8, color=SLATE)
+    ax.legend(frameon=False, loc="lower left", ncol=3, fontsize=8.3, handlelength=1.8, columnspacing=1.0)
 
-    pts_era = " ".join([f"{wx(i):.1f},{wy(wt[y]['ERA']):.1f}" for i, y in enumerate(years)])
-    pts_xera = " ".join([f"{wx(i):.1f},{wy(wt[y]['xERA']):.1f}" for i, y in enumerate(years)])
-    pts_fip = " ".join([f"{wx(i):.1f},{wy(wt[y]['FIP']):.1f}" for i, y in enumerate(years)])
-    parts.append(f'<polyline points="{pts_fip}" fill="none" stroke="{BLUE_SOFT}" stroke-width="2.0" stroke-dasharray="4,3"/>')
-    parts.append(f'<polyline points="{pts_xera}" fill="none" stroke="{BLUE}" stroke-width="2.8"/>')
-    parts.append(f'<polyline points="{pts_era}" fill="none" stroke="{CRIMSON}" stroke-width="2.8"/>')
+    # (b) 2026 KBO Qualified Starters (N=41): xERA vs Actual ERA
+    ax = axes[0, 1]
+    clean_ax(ax, "both")
+    sp26 = data["scatter_2026_starters"]
+    xs = np.array([r["xERA"] for r in sp26])
+    ys = np.array([r["ERA"] for r in sp26])
+    names = [r["name"] for r in sp26]
 
-    for i, y in enumerate(years):
-        xi = wx(i)
-        parts.append(f'<circle cx="{xi:.1f}" cy="{wy(wt[y]["FIP"]):.1f}" r="3.2" fill="#FFFFFF" stroke="{NAVY}" stroke-width="1.5"/>')
-        parts.append(f'<circle cx="{xi:.1f}" cy="{wy(wt[y]["xERA"]):.1f}" r="{4.8 if y==2026 else 3.6}" fill="{BLUE}" stroke="#FFFFFF" stroke-width="1.2"/>')
-        parts.append(f'<circle cx="{xi:.1f}" cy="{wy(wt[y]["ERA"]):.1f}" r="{4.8 if y==2026 else 3.6}" fill="{CRIMSON}" stroke="#FFFFFF" stroke-width="1.2"/>')
-        parts.append(f'<text x="{xi:.1f}" y="{ly0+lh+16}" text-anchor="middle" font-size="10" font-weight="{"700" if y==2026 else "500"}" fill="{INK if y==2026 else MUTED}">{y}</text>')
+    lo, hi = 2.4, 6.2
+    ax.plot([lo, hi], [lo, hi], color="#64748B", ls="--", lw=1.0, zorder=1)
+    ax.fill_between([lo, hi], [lo, hi], [hi, hi], color=BRICK, alpha=0.04, zorder=0)
 
-    # Crisp non-overlapping annotations on Panel A
-    parts.append(f'<text x="{wx(3)+14:.1f}" y="{y_era26-10:.1f}" text-anchor="end" font-size="9.5" font-weight="700" fill="{CRIMSON}">표면 ERA 4.52 (BABIP .347 #4)</text>')
-    parts.append(f'<text x="{wx(3)+16:.1f}" y="{wy(wt[2026]["FIP"])+34:.1f}" text-anchor="end" font-size="9.3" font-weight="700" fill="{BLUE}" stroke="#FFFFFF" stroke-width="2.5" paint-order="stroke">xERA 3.56 · FIP 3.46 (4년 최고)</text>')
-    mid_a = (y_era26 + y_xera26) / 2
-    parts.append(f'<text x="{x26:.1f}" y="{mid_a-2:.1f}" text-anchor="middle" font-size="8.8" font-weight="700" fill="{CRIMSON}">+0.96</text>')
-    parts.append(f'<text x="{x26:.1f}" y="{mid_a+9:.1f}" text-anchor="middle" font-size="7.9" font-weight="600" fill="{CRIMSON}">불운 격차</text>')
-    parts.append(f'<text x="{wx(0)+5:.1f}" y="{wy(wt[2023]["ERA"])+15:.1f}" font-size="8.8" font-weight="600" fill="{CRIMSON}">3.24</text>')
-    parts.append(f'<text x="{wx(1):.1f}" y="{wy(wt[2024]["xERA"])+16:.1f}" text-anchor="middle" font-size="8.5" font-weight="600" fill="{BLUE}" stroke="#FFFFFF" stroke-width="2.4" paint-order="stroke">xERA 4.44</text>')
+    for x, y, nm in zip(xs, ys, names):
+        if nm == "원태인":
+            continue
+        ax.scatter(x, y, s=34, color=GREY, alpha=0.65, edgecolors="#FFFFFF", linewidths=0.6, zorder=3)
 
-    parts.append(f'<line x1="{lx0}" y1="{ly0+lh}" x2="{lx0+lw}" y2="{ly0+lh}" stroke="{RULE}" stroke-width="1"/>')
-    # Panel A legend
-    parts.append(f'<line x1="{lx0}" y1="{ly0+lh+31}" x2="{lx0+16}" y2="{ly0+lh+31}" stroke="{CRIMSON}" stroke-width="2.6"/>')
-    parts.append(f'<text x="{lx0+20}" y="{ly0+lh+34.5}" font-size="8.8" fill="{INK}">표면 ERA</text>')
-    parts.append(f'<line x1="{lx0+72}" y1="{ly0+lh+31}" x2="{lx0+88}" y2="{ly0+lh+31}" stroke="{BLUE}" stroke-width="2.6"/>')
-    parts.append(f'<text x="{lx0+92}" y="{ly0+lh+34.5}" font-size="8.8" fill="{INK}">기대 xERA</text>')
-    parts.append(f'<line x1="{lx0+150}" y1="{ly0+lh+31}" x2="{lx0+166}" y2="{ly0+lh+31}" stroke="{BLUE_SOFT}" stroke-width="2.2" stroke-dasharray="4,3"/>')
-    parts.append(f'<text x="{lx0+170}" y="{ly0+lh+34.5}" font-size="8.8" fill="{MUTED}">FIP</text>')
+    wt_pt = [r for r in sp26 if r["name"] == "원태인"][0]
+    ax.plot([wt_pt["xERA"], wt_pt["xERA"]], [wt_pt["xERA"], wt_pt["ERA"]], color=BLUE, ls=":", lw=1.4, zorder=4)
+    ax.scatter(wt_pt["xERA"], wt_pt["ERA"], s=78, color=BLUE, edgecolors="#FFFFFF", linewidths=1.2, zorder=6)
+    ax.annotate("원태인\n(xERA 3.56, ERA 4.52)", xy=(wt_pt["xERA"], wt_pt["ERA"]),
+                xytext=(2.58, 5.18), fontsize=8.5, fontweight="bold", color=BLUE,
+                arrowprops=dict(arrowstyle="-", color=BLUE, lw=0.9))
 
-    # --- PANEL B: Gu Ja-wook wOBA vs Skill xwOBA ---
-    rx0, ry0, rw, rh = 426, 130, 310, 202
-    parts.append(f'<text x="394" y="106" font-size="12.5" font-weight="700" fill="{INK}">B. 구자욱: 표면 wOBA vs 기대 xwOBA</text>')
+    # Label 2 muted context anchors (unluckiest / luckiest)
+    for r in sp26:
+        if r["name"] == "오원석":
+            ax.annotate("오원석", xy=(r["xERA"], r["ERA"]), xytext=(r["xERA"]+0.10, r["ERA"]+0.08), fontsize=7.8, color=SLATE)
+        elif r["name"] == "타케다" and r["ERA"] <= 6.2:
+            ax.annotate("타케다", xy=(r["xERA"], r["ERA"]), xytext=(r["xERA"]-0.3, r["ERA"]-0.25), fontsize=7.8, color=SLATE)
+    ax.text(2.55, 5.88, "불운 구간 (ERA > xERA)", fontsize=8.0, color=BRICK, alpha=0.85)
+    ax.text(4.55, 2.62, "행운 구간 (ERA < xERA)", fontsize=8.0, color=SLATE)
 
-    wmin, wmax = 0.350, 0.475
-    def gx(i): return rx0 + 26 + i * (rw - 52) / 3.0
-    def gy_w(v): return ry0 + rh - (v - wmin) / (wmax - wmin) * rh
+    ax.set_title("(b) 2026 규정이닝 선발 41명: 기대 xERA 대 실제 ERA", loc="left", fontsize=10.6, fontweight="bold", pad=10)
+    ax.set_xlabel("기대 xERA (R²=0.620 모형)", fontsize=8.8, color=SLATE)
+    ax.set_ylabel("실제 ERA", fontsize=8.8, color=SLATE)
+    ax.set_xlim(2.45, 5.85)
+    ax.set_ylim(2.45, 6.15)
 
-    gx26 = gx(3)
-    y_w26, y_xw26 = gy_w(gu[2026]["woba"]), gy_w(gu[2026]["xwOBA"])
-    parts.append(f'<rect x="{gx26-18:.1f}" y="{y_w26:.1f}" width="36" height="{y_xw26 - y_w26:.1f}" fill="#FDF2F1" rx="3"/>')
+    # (c) Gu Ja-wook wOBA vs Skill xwOBA
+    ax = axes[1, 0]
+    clean_ax(ax, "y")
+    woba = [gu[y]["woba"] for y in years]
+    xwoba = [gu[y]["xwOBA"] for y in years]
 
-    for gv in [0.35, 0.38, 0.41, 0.44, 0.47]:
-        yy = gy_w(gv)
-        parts.append(f'<line x1="{rx0}" y1="{yy:.1f}" x2="{rx0+rw}" y2="{yy:.1f}" stroke="{GRID}" stroke-width="0.9"/>')
-        parts.append(f'<text x="{rx0-7}" y="{yy+3.5:.1f}" text-anchor="end" font-size="9.5" fill="{MUTED}">.{int(round(gv*1000)):03d}</text>')
-    parts.append(f'<text x="{rx0}" y="{ry0-9}" text-anchor="start" font-size="8.8" font-weight="700" fill="{MUTED}">wOBA (높을수록 우수)</text>')
+    ax.plot(years, xwoba, color=BLUE, lw=2.3, marker="o", ms=5.8, label="스킬 기대 xwOBA", zorder=4)
+    ax.plot(years, woba, color=BRICK, lw=2.3, marker="o", ms=5.8, label="표면 wOBA", zorder=5)
+    ax.fill_between(years, xwoba, woba, where=np.array(woba) > np.array(xwoba), interpolate=True, color=BRICK, alpha=0.13, zorder=2)
 
-    pts_w = " ".join([f"{gx(i):.1f},{gy_w(gu[y]['woba']):.1f}" for i, y in enumerate(years)])
-    pts_xw = " ".join([f"{gx(i):.1f},{gy_w(gu[y]['xwOBA']):.1f}" for i, y in enumerate(years)])
-    parts.append(f'<polyline points="{pts_xw}" fill="none" stroke="{BLUE}" stroke-width="2.8"/>')
-    parts.append(f'<polyline points="{pts_w}" fill="none" stroke="{CRIMSON}" stroke-width="2.8"/>')
+    ax.annotate("wOBA .448", xy=(2026, woba[-1]), xytext=(2026.09, woba[-1]), va="center", ha="left", fontsize=8.6, fontweight="bold", color=BRICK)
+    ax.annotate("xwOBA .412", xy=(2026, xwoba[-1]), xytext=(2026.09, xwoba[-1]), va="center", ha="left", fontsize=8.6, fontweight="bold", color=BLUE)
+    ax.text(2025.84, 0.425, "+36p", fontsize=8.2, fontweight="bold", color=BRICK, ha="center")
 
-    for i, y in enumerate(years):
-        xi = gx(i)
-        parts.append(f'<circle cx="{xi:.1f}" cy="{gy_w(gu[y]["xwOBA"]):.1f}" r="{4.8 if y==2026 else 3.6}" fill="{BLUE}" stroke="#FFFFFF" stroke-width="1.2"/>')
-        parts.append(f'<circle cx="{xi:.1f}" cy="{gy_w(gu[y]["woba"]):.1f}" r="{4.8 if y==2026 else 3.6}" fill="{CRIMSON}" stroke="#FFFFFF" stroke-width="1.2"/>')
-        parts.append(f'<text x="{xi:.1f}" y="{ry0+rh+16}" text-anchor="middle" font-size="10" font-weight="{"700" if y==2026 else "500"}" fill="{INK if y==2026 else MUTED}">{y}</text>')
+    ax.set_title("(c) 구자욱 연도별 표면 wOBA 대 스킬 xwOBA", loc="left", fontsize=10.5, fontweight="bold", pad=10)
+    ax.set_xticks(years)
+    ax.set_xlim(2022.82, 2026.92)
+    ax.set_ylim(0.352, 0.472)
+    ax.set_yticks([0.36, 0.39, 0.42, 0.45])
+    ax.set_yticklabels([".360", ".390", ".420", ".450"])
+    ax.set_ylabel("wOBA (높을수록 우수)", fontsize=8.8, color=SLATE)
+    ax.legend(frameon=False, loc="lower right", ncol=2, fontsize=8.3, handlelength=1.8)
 
-    parts.append(f'<text x="{gx(3)+12:.1f}" y="{y_w26-10:.1f}" text-anchor="end" font-size="9.5" font-weight="700" fill="{CRIMSON}">표면 .448 (BABIP .415 리그 1위)</text>')
-    parts.append(f'<text x="{gx(3)+14:.1f}" y="{y_xw26+31:.1f}" text-anchor="end" font-size="9.3" font-weight="700" fill="{BLUE}" stroke="#FFFFFF" stroke-width="2.5" paint-order="stroke">스킬 xwOBA .412 (상위권 유지)</text>')
-    mid_b = (y_w26 + y_xw26) / 2
-    parts.append(f'<text x="{gx26:.1f}" y="{mid_b-1:.1f}" text-anchor="middle" font-size="8.8" font-weight="700" fill="{CRIMSON}">+36p</text>')
-    parts.append(f'<text x="{gx26:.1f}" y="{mid_b+10:.1f}" text-anchor="middle" font-size="7.9" font-weight="600" fill="{CRIMSON}">BABIP 거품</text>')
-    parts.append(f'<text x="{gx(1):.1f}" y="{gy_w(gu[2024]["xwOBA"])-9:.1f}" text-anchor="middle" font-size="8.6" font-weight="600" fill="{BLUE}">2024 xwOBA .451</text>')
-    parts.append(f'<text x="{gx(0)+4:.1f}" y="{gy_w(gu[2023]["xwOBA"])+14:.1f}" font-size="8.6" fill="{BLUE}">.370</text>')
+    # (d) 2026 KBO Qualified Batters (N=95): BABIP Distribution Histogram + KDE
+    ax = axes[1, 1]
+    clean_ax(ax, "y")
+    b26 = data["dist_2026_batters"]
+    babips = np.array([r["babip"] for r in b26])
+    gu_babip = [r["babip"] for r in b26 if r["name"] == "구자욱"][0]
+    med_babip = float(np.median(babips))
 
-    parts.append(f'<line x1="{rx0}" y1="{ry0+rh}" x2="{rx0+rw}" y2="{ry0+rh}" stroke="{RULE}" stroke-width="1"/>')
-    parts.append(f'<line x1="{rx0}" y1="{ry0+rh+31}" x2="{rx0+16}" y2="{ry0+rh+31}" stroke="{CRIMSON}" stroke-width="2.6"/>')
-    parts.append(f'<text x="{rx0+20}" y="{ry0+rh+34.5}" font-size="8.8" fill="{INK}">표면 wOBA</text>')
-    parts.append(f'<line x1="{rx0+88}" y1="{ry0+rh+31}" x2="{rx0+104}" y2="{ry0+rh+31}" stroke="{BLUE}" stroke-width="2.6"/>')
-    parts.append(f'<text x="{rx0+108}" y="{ry0+rh+34.5}" font-size="8.8" fill="{INK}">스킬 기대 xwOBA (Empirical-Bayes BABIP)</text>')
+    bins = np.linspace(0.22, 0.43, 18)
+    ax.hist(babips, bins=bins, density=True, color=LIGHT_GREY, edgecolor="#FFFFFF", linewidth=0.8, alpha=0.85, zorder=2)
+    xgrid = np.linspace(0.215, 0.435, 250)
+    kde = gaussian_kde(babips, bw_method=0.38)
+    ax.plot(xgrid, kde(xgrid), color=NAVY, lw=1.8, zorder=3)
 
-    # Bottom Full-Width Parity Reveal Banner
-    parts.append(f'<rect x="24" y="{H-60}" width="{W-48}" height="32" rx="5" fill="{SUBTLE_BG}" stroke="{BLUE_SOFT}" stroke-width="0.9"/>')
-    parts.append(f'<text x="{W/2:.1f}" y="{H-40.5}" text-anchor="middle" font-size="9.9" font-weight="700" fill="{NAVY}">2026 표면 WAR: 구자욱 5.60 vs 원태인 3.36 (+2.24 격차)  →  스킬 xWAR: 4.33 vs 4.31 (동급!)  →  2027 기대: 원태인 4.61 vs 구자욱 4.58</text>')
+    ax.axvline(med_babip, color=SLATE, ls=":", lw=1.2, zorder=4)
+    ax.text(med_babip - 0.004, 12.6, f"중앙값 .{int(round(med_babip*1000)):03d}", ha="right", fontsize=8.2, color=SLATE)
 
-    parts.append(f'<text x="24" y="{H-10}" font-size="8.4" fill="{LIGHT}">출처: KBO 2023–2026 882,837구 3D 트래킹·스탯티즈. xERA(R²=0.620, N=156) 및 xwOBA(EB 사전 BABIP 회귀) 모형 자체 산출 (KU-SDA).</text>')
-    render_svg_to_png("fig1_surface_vs_underlying_mispricing", svg_wrap(W, H, "".join(parts)), W, H)
+    ax.axvline(gu_babip, color=BRICK, ls="-", lw=1.8, zorder=5)
+    ax.scatter([gu_babip], [0.4], color=BRICK, s=46, zorder=6)
+    ax.annotate(f"구자욱 .{int(round(gu_babip*1000)):03d}\n(95명 중 1위)", xy=(gu_babip, 4.2),
+                xytext=(0.356, 9.8), fontsize=8.6, fontweight="bold", color=BRICK,
+                arrowprops=dict(arrowstyle="-", color=BRICK, lw=0.9))
+
+    ax.set_title("(d) 2026 규정타석 타자 95명: 인플레이 타율(BABIP) 분포", loc="left", fontsize=10.6, fontweight="bold", pad=10)
+    ax.set_xlabel("2026 BABIP", fontsize=8.8, color=SLATE)
+    ax.set_ylabel("밀도 (Density)", fontsize=8.8, color=SLATE)
+    ax.set_xlim(0.22, 0.435)
+    ax.set_xticks([0.25, 0.30, 0.35, 0.40])
+    ax.set_xticklabels([".250", ".300", ".350", ".400"])
+
+    fig.suptitle("표면 성적과 기대 성적의 엇갈림: 원태인의 불운과 구자욱의 BABIP 과열 (2023–2026)",
+                 x=0.06, y=0.995, ha="left", fontsize=13.5, fontweight="bold", color="#111827")
+    fig.text(0.06, 0.948, "2026 표면 WAR 격차(5.60 vs 3.36)는 운을 제거한 스킬 xWAR(4.33 vs 4.31)과 2027 기대 xWAR(원태인 4.61 vs 구자욱 4.58)에서 사라진다.",
+             ha="left", fontsize=9.4, color=SLATE)
+    fig.text(0.06, 0.015, "자료: 2023–2026 KBO 정규시즌 882,837구 3D 트래킹 및 스탯티즈 통합 분석.",
+             ha="left", fontsize=8.1, color="#94A3B8")
+    save_fig(fig, "fig1_surface_vs_underlying_mispricing")
 
 
 # ==============================================================================
-# FIG 2: High-Dimensional Vector Embedding PCA & 3-NN Uniqueness (Batters 10D | Starters 14D)
+# FIG 2: 1x2 PCA Embedding with 2D KDE Density Contours & Domestic/Foreign Split
 # ==============================================================================
 def build_fig2():
-    W, H = 760, 440
-    parts = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 5.0), gridspec_kw={"wspace": 0.24})
 
-    parts.append(f'<text x="24" y="30" font-size="11" font-weight="700" fill="{BLUE}" letter-spacing="0.06em">FIG 02 · HIGH-DIMENSIONAL EMBEDDING &amp; UNIQUENESS</text>')
-    parts.append(f'<text x="24" y="53" font-size="18.2" font-weight="700" fill="{INK}">벡터 공간에서 잰 대체 불가능성: 구자욱은 ‘상위 14% 유니콘’, 원태인은 ‘외국인급 정석’</text>')
-    parts.append(f'<text x="24" y="72" font-size="11.2" fill="{MUTED}">2024–2026 ABS 시대 10차원 타격(N=125)·14차원 선발 투구(N=69) PCA 임베딩과 최근접 클론 탐색</text>')
-    parts.append(f'<line x1="24" y1="84" x2="{W-24}" y2="84" stroke="{RULE}" stroke-width="0.8"/>')
-
-    # --- PANEL A: 125 KBO Batters 10D PCA ---
-    lx0, ly0, lw, lh = 52, 128, 320, 232
+    # (a) 125 KBO Batters 10D PCA
+    clean_ax(ax1, "both")
     bv = data["pca_batters"]["var_exp"]
-    parts.append(f'<text x="24" y="106" font-size="12.2" font-weight="700" fill="{INK}">A. KBO 타자 125명 10차원 PCA ({bv[0]+bv[1]:.1f}% 설명)</text>')
+    bpts_list = data["pca_batters"]["points"]
+    bpts = {r["name"]: r for r in bpts_list}
 
-    bxmin, bxmax = -6.0, 4.8
-    bymin, bymax = -3.6, 5.1
-    def bx(v): return lx0 + (v - bxmin) / (bxmax - bxmin) * lw
-    def by(v): return ly0 + lh - (v - bymin) / (bymax - bymin) * lh
+    bx = np.array([r["pc1"] for r in bpts_list])
+    by = np.array([r["pc2"] for r in bpts_list])
+    xx, yy = np.mgrid[-6.2:5.0:100j, -3.6:5.2:100j]
+    kde_b = gaussian_kde(np.vstack([bx, by]), bw_method=0.45)
+    zz = kde_b(np.vstack([xx.ravel(), yy.ravel()])).reshape(xx.shape)
+    ax1.contour(xx, yy, zz, levels=5, colors="#CBD5E1", linewidths=0.8, alpha=0.85, zorder=1)
 
-    for xv in [-4, -2, 0, 2, 4]:
-        gx = bx(xv)
-        parts.append(f'<line x1="{gx:.1f}" y1="{ly0}" x2="{gx:.1f}" y2="{ly0+lh}" stroke="{RULE if xv==0 else GRID}" stroke-width="{0.9 if xv==0 else 0.7}"/>')
-    for yv in [-2, 0, 2, 4]:
-        gy = by(yv)
-        parts.append(f'<line x1="{lx0}" y1="{gy:.1f}" x2="{lx0+lw}" y2="{gy:.1f}" stroke="{RULE if yv==0 else GRID}" stroke-width="{0.9 if yv==0 else 0.7}"/>')
-    parts.append(f'<rect x="{lx0}" y="{ly0}" width="{lw}" height="{lh}" fill="none" stroke="{RULE}" stroke-width="0.8"/>')
-    parts.append(f'<text x="{lx0+lw/2:.1f}" y="{ly0+lh+16}" text-anchor="middle" font-size="9" fill="{MUTED}">← 거포·장신(PC1 {bv[0]:.1f}%) · 콘택트·단신 →</text>')
-    parts.append(f'<text x="{lx0-12}" y="{ly0+lh/2:.1f}" text-anchor="middle" font-size="9" fill="{MUTED}" transform="rotate(-90 {lx0-12} {ly0+lh/2:.1f})">생산성·선구안 ↑ (PC2 {bv[1]:.1f}%)</text>')
+    ax1.axhline(0, color="#CBD5E1", lw=0.8, zorder=1)
+    ax1.axvline(0, color="#CBD5E1", lw=0.8, zorder=1)
 
-    bpts = {r["name"]: r for r in data["pca_batters"]["points"]}
-    gu_pt = bpts["구자욱"]
-    gu_x, gu_y = bx(gu_pt["pc1"]), by(gu_pt["pc2"])
-
-    # Draw subtle lines from Gu Ja-wook to top 4 clones
-    clone_names_b = ["송성문", "로하스", "디아즈", "오스틴"]
-    for cn in clone_names_b:
+    gu = bpts["구자욱"]
+    clones_b = ["송성문", "로하스", "디아즈", "오스틴"]
+    for cn in clones_b:
         cp = bpts[cn]
-        parts.append(f'<line x1="{gu_x:.1f}" y1="{gu_y:.1f}" x2="{bx(cp["pc1"]):.1f}" y2="{by(cp["pc2"]):.1f}" stroke="{BLUE_SOFT}" stroke-width="1.3" stroke-dasharray="3,2"/>')
+        ax1.plot([gu["pc1"], cp["pc1"]], [gu["pc2"], cp["pc2"]], color=BLUE, ls="--", lw=1.0, alpha=0.55, zorder=2)
 
-    # Background dots first
-    special_b = {"구자욱", "송성문", "로하스", "디아즈", "오스틴", "김지찬", "김성윤", "김도영", "안현민", "데이비슨"}
-    for r in data["pca_batters"]["points"]:
-        if r["name"] in special_b:
-            continue
-        px, py = bx(max(bxmin+0.1, min(bxmax-0.1, r["pc1"]))), by(max(bymin+0.1, min(bymax-0.1, r["pc2"])))
-        parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.6" fill="{STONE_LIGHT}" stroke="#FFFFFF" stroke-width="0.6"/>')
+    special_b = {"구자욱", "송성문", "로하스", "디아즈", "오스틴", "김지찬", "김성윤", "김도영", "안현민"}
+    bg_b = [r for r in bpts_list if r["name"] not in special_b]
+    ax1.scatter([r["pc1"] for r in bg_b], [r["pc2"] for r in bg_b], s=26, color="#CBD5E1", edgecolors="#FFFFFF", linewidths=0.5, zorder=3)
 
-    # Highlighted dots + crisp non-overlapping labels
-    b_labels = {
-        "구자욱": (-7, -11, "end", BLUE, 5.4, "구자욱 (#18)"),
-        "오스틴": (8, 3, "start", NAVY, 4.0, "오스틴"),
-        "로하스": (-8, 5, "end", NAVY, 4.0, "로하스"),
-        "송성문": (7, 4, "start", NAVY, 4.0, "송성문"),
-        "디아즈": (-8, 8, "end", CRIMSON, 4.4, "디아즈"),
-        "김지찬": (-6, 13, "end", CRIMSON, 4.4, "김지찬"),
-        "김성윤": (6, -5, "start", CRIMSON, 4.2, "김성윤"),
-        "김도영": (-7, -7, "end", STONE, 3.6, "김도영"),
-        "안현민": (7, 3, "start", STONE, 3.6, "안현민"),
-        "데이비슨": (7, -6, "start", STONE, 3.6, "데이비슨"),
-    }
-    for nm, (ox, oy, anc, col, rad, disp) in b_labels.items():
+    # Highlighted batters
+    for nm in ["송성문", "로하스", "오스틴"]:
         r = bpts[nm]
-        px, py = bx(r["pc1"]), by(r["pc2"])
-        parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{rad}" fill="{col}" stroke="#FFFFFF" stroke-width="1.1"/>')
-        parts.append(f'<text x="{px+ox:.1f}" y="{py+oy:.1f}" text-anchor="{anc}" font-size="{9.3 if nm=="구자욱" else 8.4}" font-weight="{"700" if nm in ("구자욱","디아즈","김지찬","김성윤") else "600"}" fill="{col if nm=="구자욱" else INK}" stroke="#FFFFFF" stroke-width="2.2" paint-order="stroke">{esc(disp)}</text>')
+        ax1.scatter(r["pc1"], r["pc2"], s=44, color=NAVY, edgecolors="#FFFFFF", linewidths=0.9, zorder=5)
+    for nm in ["디아즈", "김지찬", "김성윤"]:
+        r = bpts[nm]
+        ax1.scatter(r["pc1"], r["pc2"], s=48, color=BRICK, edgecolors="#FFFFFF", linewidths=0.9, zorder=5)
+    for nm in ["김도영", "안현민"]:
+        r = bpts[nm]
+        ax1.scatter(r["pc1"], r["pc2"], s=32, color=SLATE, edgecolors="#FFFFFF", linewidths=0.8, zorder=4)
+    ax1.scatter(gu["pc1"], gu["pc2"], s=92, color=BLUE, edgecolors="#FFFFFF", linewidths=1.3, zorder=6)
 
-    # Badge inside bottom-left of Panel A
-    parts.append(f'<rect x="{lx0+6}" y="{ly0+lh-38}" width="184" height="32" rx="4" fill="{SUBTLE_BG}" stroke="{BLUE_SOFT}" stroke-width="0.8"/>')
-    parts.append(f'<text x="{lx0+12}" y="{ly0+lh-24}" font-size="8.6" font-weight="700" fill="{BLUE}">구자욱 유니크니스 #18/125 (상위 14%)</text>')
-    parts.append(f'<text x="{lx0+12}" y="{ly0+lh-12}" font-size="8.0" fill="{MUTED}">3-NN 거리 2.41 (중앙값 1.70 · 국내 대체 불가)</text>')
-
-    # --- PANEL B: 69 KBO Starters 14D PCA (Zoomed excluding extreme submarine Ko Young-pyo) ---
-    rx0, ry0, rw, rh = 416, 128, 320, 232
-    sv = data["pca_starters"]["var_exp"]
-    parts.append(f'<text x="394" y="106" font-size="12.2" font-weight="700" fill="{INK}">B. KBO 선발 69명 14차원 PCA ({sv[0]+sv[1]:.1f}% 설명)</text>')
-
-    sxmin, sxmax = -3.8, 4.4
-    symin, symax = -2.8, 3.6
-    def sx(v): return rx0 + (v - sxmin) / (sxmax - sxmin) * rw
-    def sy(v): return ry0 + rh - (v - symin) / (symax - symin) * rh
-
-    for xv in [-2, 0, 2, 4]:
-        gx = sx(xv)
-        parts.append(f'<line x1="{gx:.1f}" y1="{ry0}" x2="{gx:.1f}" y2="{ry0+rh}" stroke="{RULE if xv==0 else GRID}" stroke-width="{0.9 if xv==0 else 0.7}"/>')
-    for yv in [-2, 0, 2]:
-        gy = sy(yv)
-        parts.append(f'<line x1="{rx0}" y1="{gy:.1f}" x2="{rx0+rw}" y2="{gy:.1f}" stroke="{RULE if yv==0 else GRID}" stroke-width="{0.9 if yv==0 else 0.7}"/>')
-    parts.append(f'<rect x="{rx0}" y="{ry0}" width="{rw}" height="{rh}" fill="none" stroke="{RULE}" stroke-width="0.8"/>')
-    parts.append(f'<text x="{rx0+rw/2:.1f}" y="{ry0+rh+16}" text-anchor="middle" font-size="9" fill="{MUTED}">← 강속구·포심형(PC1 {sv[0]:.1f}%) · 제구·변화구형 →</text>')
-    parts.append(f'<text x="{rx0-12}" y="{ry0+rh/2:.1f}" text-anchor="middle" font-size="9" fill="{MUTED}" transform="rotate(-90 {rx0-12} {ry0+rh/2:.1f})">커맨드·이닝효율 ↑ (PC2 {sv[1]:.1f}%)</text>')
-
-    spts = {r["name"]: r for r in data["pca_starters"]["points"]}
-    wt_pt = spts["원태인"]
-    wt_x, wt_y = sx(wt_pt["pc1"]), sy(wt_pt["pc2"])
-
-    for cn in ["에르난데스", "양현종", "윌커슨", "최원태", "레예스"]:
-        cp = spts[cn]
-        parts.append(f'<line x1="{wt_x:.1f}" y1="{wt_y:.1f}" x2="{sx(cp["pc1"]):.1f}" y2="{sy(cp["pc2"]):.1f}" stroke="{BLUE_SOFT}" stroke-width="1.3" stroke-dasharray="3,2"/>')
-
-    special_s = {"원태인", "에르난데스", "양현종", "윌커슨", "최원태", "레예스", "후라도", "폰세", "네일", "곽빈"}
-    for r in data["pca_starters"]["points"]:
-        if r["name"] in special_s or r["name"] == "고영표":
-            continue
-        if not (sxmin <= r["pc1"] <= sxmax and symin <= r["pc2"] <= symax):
-            continue
-        parts.append(f'<circle cx="{sx(r["pc1"]):.1f}" cy="{sy(r["pc2"]):.1f}" r="2.8" fill="{STONE_LIGHT}" stroke="#FFFFFF" stroke-width="0.6"/>')
-
-    s_labels = {
-        "원태인": (7, -8, "start", BLUE, 5.4, "원태인 (3.47cm)"),
-        "에르난데스": (-7, -6, "end", NAVY, 4.0, "에르난데스"),
-        "양현종": (-7, 9, "end", NAVY, 4.0, "양현종"),
-        "윌커슨": (-7, -6, "end", NAVY, 4.0, "윌커슨"),
-        "최원태": (7, 9, "start", CRIMSON, 4.3, "최원태(삼성)"),
-        "레예스": (-2, 15, "middle", CRIMSON, 4.2, "레예스(삼성)"),
-        "후라도": (7, -4, "start", CRIMSON, 4.2, "후라도(삼성)"),
-        "폰세": (-7, -5, "end", STONE, 3.6, "폰세"),
-        "네일": (2, -8, "middle", STONE, 3.6, "네일"),
-        "곽빈": (-7, 4, "end", STONE, 3.6, "곽빈"),
+    offsets_b = {
+        "구자욱": (-0.22, 0.58, "right", BLUE, "bold", "구자욱 (#18/125)"),
+        "오스틴": (0.28, -0.02, "left", NAVY, "normal", "오스틴"),
+        "로하스": (-0.25, -0.22, "right", NAVY, "normal", "로하스"),
+        "송성문": (0.24, -0.05, "left", NAVY, "normal", "송성문"),
+        "디아즈": (-0.24, -0.25, "right", BRICK, "bold", "디아즈"),
+        "김성윤": (0.22, 0.22, "left", BRICK, "bold", "김성윤"),
+        "김지찬": (-0.20, -0.45, "right", BRICK, "bold", "김지찬"),
+        "김도영": (-0.25, -0.20, "right", SLATE, "normal", "김도영"),
+        "안현민": (0.22, 0.05, "left", SLATE, "normal", "안현민"),
     }
-    for nm, (ox, oy, anc, col, rad, disp) in s_labels.items():
+    for nm, (dx, dy, ha, col, fw, txt) in offsets_b.items():
+        r = bpts[nm]
+        ax1.text(r["pc1"] + dx, r["pc2"] + dy, txt, ha=ha, va="center", fontsize=8.3 if nm != "구자욱" else 8.8, fontweight=fw, color=col, zorder=7)
+
+    ax1.set_title(f"(a) KBO 타자 125명 10차원 PCA ({bv[0]+bv[1]:.1f}% 설명)", loc="left", fontsize=10.5, fontweight="bold", pad=10)
+    ax1.set_xlabel(f"← 장타·장신 (PC1 {bv[0]:.1f}%) · 콘택트·단신 →", fontsize=8.6, color=SLATE)
+    ax1.set_ylabel(f"생산성·선구안 ↑ (PC2 {bv[1]:.1f}%)", fontsize=8.6, color=SLATE)
+    ax1.set_xlim(-5.8, 4.9)
+    ax1.set_ylim(-3.5, 5.1)
+
+    # (b) 69 KBO Starters 14D PCA — Domestic vs Foreign Visual Contrast
+    clean_ax(ax2, "both")
+    sv = data["pca_starters"]["var_exp"]
+    spts_list = [r for r in data["pca_starters"]["points"] if r["name"] != "고영표"]
+    spts = {r["name"]: r for r in spts_list}
+
+    sx = np.array([r["pc1"] for r in spts_list])
+    sy = np.array([r["pc2"] for r in spts_list])
+    xx2, yy2 = np.mgrid[-3.9:4.5:100j, -2.9:3.7:100j]
+    kde_s = gaussian_kde(np.vstack([sx, sy]), bw_method=0.48)
+    zz2 = kde_s(np.vstack([xx2.ravel(), yy2.ravel()])).reshape(xx2.shape)
+    ax2.contour(xx2, yy2, zz2, levels=5, colors="#CBD5E1", linewidths=0.8, alpha=0.85, zorder=1)
+
+    ax2.axhline(0, color="#CBD5E1", lw=0.8, zorder=1)
+    ax2.axvline(0, color="#CBD5E1", lw=0.8, zorder=1)
+
+    wt = spts["원태인"]
+    clones_s = ["에르난데스", "양현종", "윌커슨", "최원태", "레예스"]
+    for cn in clones_s:
+        cp = spts[cn]
+        ax2.plot([wt["pc1"], cp["pc1"]], [wt["pc2"], cp["pc2"]], color=BLUE, ls="--", lw=1.0, alpha=0.55, zorder=2)
+
+    dom_pts = [r for r in spts_list if (not r["is_foreign"]) and r["name"] != "원태인"]
+    for_pts = [r for r in spts_list if r["is_foreign"]]
+
+    ax2.scatter([r["pc1"] for r in dom_pts], [r["pc2"] for r in dom_pts],
+                s=34, marker="o", color="#94A3B8", alpha=0.72, edgecolors="#FFFFFF", linewidths=0.6, label=f"토종 선발 ({len(dom_pts)}명)", zorder=3)
+    ax2.scatter([r["pc1"] for r in for_pts], [r["pc2"] for r in for_pts],
+                s=44, marker="^", color=AMBER, alpha=0.85, edgecolors="#FFFFFF", linewidths=0.6, label=f"외국인 선발 ({len(for_pts)}명)", zorder=4)
+    ax2.scatter(wt["pc1"], wt["pc2"], s=96, marker="o", color=BLUE, edgecolors="#FFFFFF", linewidths=1.3, label="원태인", zorder=6)
+
+    offsets_s = {
+        "원태인": (0.20, 0.32, "left", BLUE, "bold", "원태인 (터널링 3.47cm)"),
+        "에르난데스": (-0.18, -0.26, "right", "#8A530D", "normal", "에르난데스"),
+        "윌커슨": (-0.18, 0.22, "right", "#8A530D", "normal", "윌커슨"),
+        "레예스": (0.02, -0.34, "center", "#8A530D", "normal", "레예스"),
+        "후라도": (0.20, 0.08, "left", "#8A530D", "normal", "후라도"),
+        "폰세": (-0.18, 0.20, "right", "#8A530D", "normal", "폰세"),
+        "네일": (0.05, 0.28, "center", "#8A530D", "normal", "네일"),
+        "양현종": (-0.20, -0.22, "right", NAVY, "bold", "양현종"),
+        "최원태": (0.20, -0.18, "left", NAVY, "bold", "최원태"),
+        "곽빈": (-0.18, -0.05, "right", SLATE, "normal", "곽빈"),
+    }
+    for nm, (dx, dy, ha, col, fw, txt) in offsets_s.items():
         r = spts[nm]
-        px, py = sx(r["pc1"]), sy(r["pc2"])
-        parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{rad}" fill="{col}" stroke="#FFFFFF" stroke-width="1.1"/>')
-        parts.append(f'<text x="{px+ox:.1f}" y="{py+oy:.1f}" text-anchor="{anc}" font-size="{9.3 if nm=="원태인" else 8.3}" font-weight="{"700" if nm in ("원태인","최원태","레예스","후라도") else "600"}" fill="{col if nm=="원태인" else INK}" stroke="#FFFFFF" stroke-width="2.2" paint-order="stroke">{esc(disp)}</text>')
+        ax2.text(r["pc1"] + dx, r["pc2"] + dy, txt, ha=ha, va="center", fontsize=8.2 if nm != "원태인" else 8.7, fontweight=fw, color=col, zorder=7)
 
-    # Badge inside bottom-right of Panel B
-    parts.append(f'<rect x="{rx0+114}" y="{ry0+rh-38}" width="200" height="32" rx="4" fill="{SUBTLE_BG}" stroke="{BLUE_SOFT}" stroke-width="0.8"/>')
-    parts.append(f'<text x="{rx0+120}" y="{ry0+rh-24}" font-size="8.6" font-weight="700" fill="{BLUE}">원태인 최근접 클론 7명 중 5명이 외국인!</text>')
-    parts.append(f'<text x="{rx0+120}" y="{ry0+rh-12}" font-size="8.0" fill="{MUTED}">토종 클론은 양현종·최원태뿐 (3-NN 2.57)</text>')
+    ax2.set_title(f"(b) KBO 선발 69명 14차원 PCA ({sv[0]+sv[1]:.1f}% 설명)", loc="left", fontsize=10.5, fontweight="bold", pad=10)
+    ax2.set_xlabel(f"← 강속구·포심형 (PC1 {sv[0]:.1f}%) · 제구·변화구형 →", fontsize=8.6, color=SLATE)
+    ax2.set_ylabel(f"커맨드·이닝효율 ↑ (PC2 {sv[1]:.1f}%)", fontsize=8.6, color=SLATE)
+    ax2.set_xlim(-3.8, 4.4)
+    ax2.set_ylim(-2.8, 3.6)
+    ax2.legend(frameon=False, loc="lower right", fontsize=8.2, handletextpad=0.4)
 
-    parts.append(f'<line x1="24" y1="{H-24}" x2="{W-24}" y2="{H-24}" stroke="{GRID}" stroke-width="0.8"/>')
-    parts.append(f'<text x="24" y="{H-9}" font-size="8.4" fill="{LIGHT}">주: 점선은 원태인·구자욱의 고차원 유클리드 최근접 이웃(클론). 선발 PCA는 극단적 언더핸드 특이치(고영표 #1)를 제외하고 확대 표시 (KU-SDA).</text>')
-    render_svg_to_png("fig2_vector_embedding_uniqueness", svg_wrap(W, H, "".join(parts)), W, H)
+    fig.suptitle("고차원 벡터 임베딩으로 본 대체 불가능성 (2024–2026 ABS 시대)",
+                 x=0.06, y=1.045, ha="left", fontsize=13.4, fontweight="bold", color="#111827")
+    fig.text(0.06, 0.975, "점선은 유클리드 최근접 이웃(클론). 구자욱은 타자 상위 14.4%(3-NN 2.41), 원태인은 최근접 클론 7명 중 5명이 외국인 선발이다.",
+             ha="left", fontsize=9.2, color=SLATE)
+    fig.text(0.06, -0.02, "주: 등고선은 2D KDE 리그 밀도. 선발 PCA는 언더핸드 극단 특이치(고영표, 유니크니스 1위)를 제외하고 확대 표시.",
+             ha="left", fontsize=8.0, color="#94A3B8")
+    save_fig(fig, "fig2_vector_embedding_uniqueness")
 
 
 # ==============================================================================
-# FIG 3: Hidden Externalities — ABS Elevator (Left) & Gu Absence Spillover (Right)
+# FIG 3: 1x2 ABS Zone Jump Rate (Left) + Cleveland Paired Dot Plot (Right)
 # ==============================================================================
 def build_fig3():
-    W, H = 760, 452
-    parts = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.8), gridspec_kw={"wspace": 0.34, "width_ratios": [1.0, 1.08]})
 
-    parts.append(f'<text x="24" y="30" font-size="11" font-weight="700" fill="{BLUE}" letter-spacing="0.06em">FIG 03 · HIDDEN EXTERNALITIES &amp; CAUSAL SPILLOVER</text>')
-    parts.append(f'<text x="24" y="53" font-size="18.2" font-weight="700" fill="{INK}">WAR에 안 찍히는 가치: KBO 유일 ‘ABS 엘리베이터’와 동료 연쇄 하락</text>')
-    parts.append(f'<text x="24" y="72" font-size="11.2" fill="{MUTED}">10구단 연속 타자 ABS 존 12cm+ 급변 비율(좌) 및 구자욱 결장 54경기 시 삼성 동료 wOBA 연쇄 변화(우)</text>')
-    parts.append(f'<line x1="24" y1="84" x2="{W-24}" y2="84" stroke="{RULE}" stroke-width="0.8"/>')
+    # (a) 10-team consecutive |Δsz_top| >= 12cm
+    clean_ax(ax1, "x")
+    tj = data["abs_elevator"]["team_jumps"]
+    teams = [r["team"] for r in tj][::-1]
+    vals = [r["pct_12cm"] for r in tj][::-1]
+    colors = [BLUE if t == "삼성" else ("#475569" if t == "SSG" else LIGHT_GREY) for t in teams]
 
-    # --- PANEL A: 10-Team ABS >=12cm Jump Rate + DiD Callout ---
-    lx0, ly0, lw, lh = 70, 126, 286, 254
-    parts.append(f'<text x="24" y="106" font-size="12.2" font-weight="700" fill="{INK}">A. 연속 타자 ABS 존 상단 12cm+ 급변 비율</text>')
+    y_pos = np.arange(len(teams))
+    ax1.barh(y_pos, vals, height=0.62, color=colors, zorder=3)
+    for y, v, t in zip(y_pos, vals, teams):
+        txt = f"{v:.2f}% (평균 4.8cm)" if t == "삼성" else f"{v:.2f}%"
+        ax1.text(v + 0.14, y, txt, va="center", ha="left",
+                 fontsize=8.5 if t != "삼성" else 8.8,
+                 fontweight="bold" if t == "삼성" else "normal",
+                 color=BLUE if t == "삼성" else SLATE)
 
-    teams_j = data["abs_elevator"]["team_jumps"]
-    max_j = 8.2
-    row_h = lh / len(teams_j)
+    # Plain understated note in empty lower-right quadrant (no AI box!)
+    ax1.text(2.45, 2.85, "김지찬·김성윤(47cm) → 구자욱·디아즈(55cm)", fontsize=8.2, fontweight="bold", color=NAVY)
+    ax1.text(2.45, 2.05, "2023 인간심판: 초·2구 볼 37.6% · 볼넷 7.1%", fontsize=7.9, color=SLATE)
+    ax1.text(2.45, 1.30, "2024–26 ABS: 초·2구 볼 43.5% · 볼넷 12.6%", fontsize=8.0, fontweight="bold", color=BRICK)
+    ax1.text(2.45, 0.55, "(타 선수 뒤 10.1% 대비 +2.5%p, p=0.089)", fontsize=7.6, color=SLATE)
 
-    for gv in [0, 2, 4, 6, 8]:
-        gx = lx0 + gv / max_j * lw
-        parts.append(f'<line x1="{gx:.1f}" y1="{ly0}" x2="{gx:.1f}" y2="{ly0+lh}" stroke="{RULE if gv==0 else GRID}" stroke-width="{1.0 if gv==0 else 0.8}"/>')
-        parts.append(f'<text x="{gx:.1f}" y="{ly0+lh+15}" text-anchor="middle" font-size="8.8" fill="{MUTED}">{gv}%</text>')
+    ax1.set_yticks(y_pos)
+    ax1.set_yticklabels(teams)
+    for lbl in ax1.get_yticklabels():
+        if lbl.get_text() == "삼성":
+            lbl.set_fontweight("bold")
+            lbl.set_color(BLUE)
+    ax1.set_xlim(0, 9.6)
+    ax1.set_xticks([0, 2, 4, 6, 8])
+    ax1.set_xticklabels(["0%", "2%", "4%", "6%", "8%"])
+    ax1.set_xlabel("연속 타자 ABS 존 상단 12cm 이상 급변 비율", fontsize=8.6, color=SLATE)
+    ax1.set_title("(a) 10구단 ABS 엘리베이터 발생 비율 (2024–2026)", loc="left", fontsize=10.5, fontweight="bold", pad=10)
 
-    for i, t in enumerate(teams_j):
-        yc = ly0 + i * row_h + row_h / 2
-        bw = max(t["pct_12cm"] / max_j * lw, 1.5 if t["pct_12cm"] > 0 else 0.8)
-        is_ss = t["team"] == "삼성"
-        col = BLUE if is_ss else (NAVY if i == 1 else STONE_LIGHT)
-        fw = "700" if is_ss else "500"
-        parts.append(f'<text x="{lx0-7}" y="{yc+3.5:.1f}" text-anchor="end" font-size="9.8" font-weight="{fw}" fill="{BLUE if is_ss else INK}">{esc(t["team"])}</text>')
-        parts.append(f'<rect x="{lx0}" y="{yc-8:.1f}" width="{bw:.1f}" height="16" fill="{col}" rx="2.5"/>')
-        lbl = f'{t["pct_12cm"]:.2f}% (평균 {t["mean_jump_cm"]:.1f}cm)' if is_ss else f'{t["pct_12cm"]:.2f}%'
-        parts.append(f'<text x="{lx0+bw+5:.1f}" y="{yc+3.5:.1f}" font-size="8.6" font-weight="{fw}" fill="{BLUE if is_ss else MUTED}">{esc(lbl)}</text>')
+    # (b) Cleveland Paired Dot Plot — Teammate wOBA when Gu plays vs sits
+    clean_ax(ax2, "x")
+    spills = data["teammate_spillover"][::-1]
+    y2 = np.arange(len(spills))
 
-    # DiD Callout Box in lower-right open area of Panel A
-    parts.append(f'<rect x="{lx0+68}" y="{ly0+lh-112}" width="214" height="102" rx="5" fill="{SUBTLE_BG}" stroke="{BLUE_SOFT}" stroke-width="0.9"/>')
-    parts.append(f'<text x="{lx0+77}" y="{ly0+lh-95}" font-size="9.0" font-weight="700" fill="{BLUE}">김지찬·김성윤(47cm) → 구자욱·디아즈(55cm)</text>')
-    parts.append(f'<text x="{lx0+77}" y="{ly0+lh-81}" font-size="8.2" fill="{INK}">ABS 천장 +16cm(공 2.2개) 수직 점프 효과:</text>')
-    parts.append(f'<text x="{lx0+77}" y="{ly0+lh-65}" font-size="8.3" fill="{MUTED}">• 2023 인간심판: 초·2구 볼 37.6% · 볼넷 7.1%</text>')
-    parts.append(f'<text x="{lx0+77}" y="{ly0+lh-50}" font-size="8.4" font-weight="700" fill="{CRIMSON}">• 2024–26 ABS: 초·2구 볼 43.5% · 볼넷 12.6%</text>')
-    parts.append(f'<text x="{lx0+77}" y="{ly0+lh-35}" font-size="8.0" fill="{MUTED}">  (타선수 뒤 10.1% 대비 +2.5%p · 낮은 볼 25.3%)</text>')
-    parts.append(f'<text x="{lx0+77}" y="{ly0+lh-19}" font-size="7.9" fill="{NAVY}">→ 구자욱 이탈 시 삼성 유일 기하학 무기 약화</text>')
-
-    # --- PANEL B: Teammate Spillover Dumbbell Chart (Gu IN vs Gu OUT, 2024-2026) ---
-    rx0, ry0, rw, rh = 468, 152, 266, 228
-    parts.append(f'<text x="404" y="106" font-size="12.2" font-weight="700" fill="{INK}">B. 구자욱 결장 시 동료 wOBA 연쇄 하락 (2024–26)</text>')
-
-    # Controlled OLS Pill at top of Panel B
-    ols_g = data["controlled_absence_ols"]["gu_rs"]
-    ols_w = data["controlled_absence_ols"]["gu_win"]
-    parts.append(f'<rect x="404" y="114" width="332" height="24" rx="4" fill="#FDF2F1" stroke="{CRIMSON_SOFT}" stroke-width="0.8"/>')
-    parts.append(f'<text x="570" y="129.5" text-anchor="middle" font-size="8.9" font-weight="700" fill="{CRIMSON}">통제 회귀(연도·홈원정·상대승률): 구자욱 출전 시 +{ols_g["coef"]:.2f}점 (p={ols_g["p"]:.4f}) · 승률 +{ols_w["coef"]*100:.1f}%p</text>')
-
-    spills = data["teammate_spillover"]
-    wmin2, wmax2 = 0.215, 0.445
-    def dx(v): return rx0 + (v - wmin2) / (wmax2 - wmin2) * rw
-
-    for gv in [0.25, 0.30, 0.35, 0.40]:
-        gx = dx(gv)
-        parts.append(f'<line x1="{gx:.1f}" y1="{ry0}" x2="{gx:.1f}" y2="{ry0+rh}" stroke="{GRID}" stroke-width="0.9"/>')
-        parts.append(f'<text x="{gx:.1f}" y="{ry0+rh+15}" text-anchor="middle" font-size="8.8" fill="{MUTED}">.{int(round(gv*1000)):03d}</text>')
-
-    rh_row = rh / len(spills)
     for i, r in enumerate(spills):
-        yc = ry0 + i * rh_row + rh_row / 2
-        x_in, x_out = dx(r["woba_in"]), dx(r["woba_out"])
-        w_in_p = int(round(r["woba_in"] * 1000))
-        w_out_p = int(round(r["woba_out"] * 1000))
-        diff_p = w_out_p - w_in_p
-        is_all = r["name"] == "동료 전체"
-        if is_all:
-            parts.append(f'<rect x="{rx0}" y="{yc-14:.1f}" width="{rw}" height="28" fill="{SUBTLE_BG}" rx="3"/>')
-        parts.append(f'<text x="{rx0-8}" y="{yc+3.5:.1f}" text-anchor="end" font-size="9.8" font-weight="{"700" if is_all or abs(diff_p)>=35 else "500"}" fill="{INK}">{esc(r["name"])}</text>')
-        # Connecting arrow bar
-        parts.append(f'<line x1="{x_out:.1f}" y1="{yc:.1f}" x2="{x_in:.1f}" y2="{yc:.1f}" stroke="{CRIMSON_SOFT}" stroke-width="3.2"/>')
-        parts.append(f'<circle cx="{x_in:.1f}" cy="{yc:.1f}" r="4.8" fill="{BLUE}" stroke="#FFFFFF" stroke-width="1.1"/>')
-        parts.append(f'<circle cx="{x_out:.1f}" cy="{yc:.1f}" r="4.8" fill="{CRIMSON}" stroke="#FFFFFF" stroke-width="1.1"/>')
-        parts.append(f'<text x="{x_in+7:.1f}" y="{yc+3.3:.1f}" text-anchor="start" font-size="8.4" font-weight="700" fill="{BLUE}">.{w_in_p:03d}</text>')
-        parts.append(f'<text x="{x_out-7:.1f}" y="{yc+3.3:.1f}" text-anchor="end" font-size="8.4" font-weight="700" fill="{CRIMSON}">.{w_out_p:03d}</text>')
-        # Clean centered delta label right above the connecting bar (zero overlap with row name!)
-        parts.append(f'<text x="{(x_in+x_out)/2:.1f}" y="{yc-7.2:.1f}" text-anchor="middle" font-size="7.9" font-weight="700" fill="{CRIMSON}" stroke="#FFFFFF" stroke-width="2" paint-order="stroke">{diff_p:+d}p</text>')
+        w_in = r["woba_in"]
+        w_out = r["woba_out"]
+        diff_p = int(round(w_out * 1000)) - int(round(w_in * 1000))
+        if r["name"] == "동료 전체":
+            ax2.axhspan(i - 0.36, i + 0.36, color="#F1F5F9", zorder=0)
+        ax2.plot([w_out, w_in], [i, i], color="#DCA39E", lw=2.4, zorder=2)
+        ax2.scatter(w_in, i, s=64, color=BLUE, edgecolors="#FFFFFF", linewidths=1.0,
+                    label="구자욱 출전 (376G)" if i == 0 else None, zorder=4)
+        ax2.scatter(w_out, i, s=64, color=BRICK, edgecolors="#FFFFFF", linewidths=1.0,
+                    label="구자욱 결장 (54G)" if i == 0 else None, zorder=4)
+        ax2.text(w_in + 0.006, i, f".{int(round(w_in*1000)):03d}", va="center", ha="left", fontsize=8.3, fontweight="bold", color=BLUE)
+        ax2.text(w_out - 0.006, i, f".{int(round(w_out*1000)):03d}", va="center", ha="right", fontsize=8.3, fontweight="bold", color=BRICK)
+        ax2.text((w_in + w_out) / 2, i + 0.24, f"{diff_p:+d}p", va="bottom", ha="center", fontsize=7.9, fontweight="bold", color=BRICK)
 
-    # Legend for Panel B
-    parts.append(f'<circle cx="{rx0+6}" cy="{ry0+rh+33}" r="4" fill="{BLUE}"/>')
-    parts.append(f'<text x="{rx0+14}" y="{ry0+rh+36}" font-size="8.6" fill="{INK}">구자욱 출전 시 (376G)</text>')
-    parts.append(f'<circle cx="{rx0+122}" cy="{ry0+rh+33}" r="4" fill="{CRIMSON}"/>')
-    parts.append(f'<text x="{rx0+130}" y="{ry0+rh+36}" font-size="8.6" fill="{INK}">결장 시 (54G · 원정 .346)</text>')
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels([r["name"] for r in spills])
+    for lbl in ax2.get_yticklabels():
+        if lbl.get_text() in ("동료 전체", "김영웅", "김성윤", "디아즈"):
+            lbl.set_fontweight("bold")
+    ax2.set_xlim(0.220, 0.440)
+    ax2.set_ylim(-0.65, len(spills) - 0.15)
+    ax2.set_xticks([0.25, 0.30, 0.35, 0.40])
+    ax2.set_xticklabels([".250", ".300", ".350", ".400"])
+    ax2.set_xlabel("동료 타자 wOBA", fontsize=8.6, color=SLATE)
+    ax2.set_title("(b) 구자욱 결장 54경기 시 동료 wOBA 변화", loc="left", fontsize=10.5, fontweight="bold", pad=16)
+    ax2.legend(frameon=False, loc="upper left", bbox_to_anchor=(0.0, 1.03), ncol=2, fontsize=8.1, handletextpad=0.3, columnspacing=1.0)
 
-    parts.append(f'<line x1="24" y1="{H-24}" x2="{W-24}" y2="{H-24}" stroke="{GRID}" stroke-width="0.8"/>')
-    parts.append(f'<text x="24" y="{H-9}" font-size="8.4" fill="{LIGHT}">주: 결장 54경기 표본에는 구자욱 부상 이탈 시점의 단기 팀 슬럼프 변동이 일부 포함될 수 있어, 본문에서는 개인 xWAR(+4.6)과 외부효과를 분리 해석함 (KU-SDA).</text>')
-    render_svg_to_png("fig3_hidden_externalities_abs_lapak", svg_wrap(W, H, "".join(parts)), W, H)
+    fig.suptitle("개인 WAR에 잡히지 않는 팀 외부효과: ABS 기하학과 타선 연쇄 하락",
+                 x=0.06, y=1.05, ha="left", fontsize=13.4, fontweight="bold", color="#111827")
+    fig.text(0.06, 0.978, "연도·홈원정·상대승률을 통제한 회귀(430경기)에서 구자욱 출전 경기는 팀 득점 +1.53점(p=0.0035), 승률 +18.5%p(p=0.0118) 높았다.",
+             ha="left", fontsize=9.1, color=SLATE)
+    fig.text(0.06, -0.03, "주: 결장 54경기 표본에는 단기 팀 슬럼프 변동이 일부 포함될 수 있어 시뮬레이션에서는 개인 xWAR(+4.6)과 분리해 반영함.",
+             ha="left", fontsize=8.0, color="#94A3B8")
+    save_fig(fig, "fig3_hidden_externalities_abs_lapak")
 
 
 # ==============================================================================
-# FIG 4: Samsung Dependence Collapse (Left) & 10,000-Run 2027 Monte Carlo (Right)
+# FIG 4: Stacked Team WAR (Left) + 10,000-Run Monte Carlo Ridgeline KDE (Right)
 # ==============================================================================
 def build_fig4():
-    W, H = 760, 452
-    parts = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
+    fig = plt.figure(figsize=(10.8, 5.15))
+    gs = gridspec.GridSpec(1, 2, width_ratios=[0.95, 1.38], wspace=0.30)
 
-    parts.append(f'<text x="24" y="30" font-size="11" font-weight="700" fill="{BLUE}" letter-spacing="0.06em">FIG 04 · DEPTH BUFFER &amp; 2027 MONTE CARLO SIMULATION</text>')
-    parts.append(f'<text x="24" y="53" font-size="18.2" font-weight="700" fill="{INK}">둘 다 빠져도 2023년으로 돌아가지 않는다 — 1만 회 2027 시뮬레이션</text>')
-    parts.append(f'<text x="24" y="72" font-size="11.2" fill="{MUTED}">삼성 팀 WAR 중 원태인·구자욱 비중 하락(좌)과 2027년 5대 프런트 시나리오별 예상 승수·5강 확률(우)</text>')
-    parts.append(f'<line x1="24" y1="84" x2="{W-24}" y2="84" stroke="{RULE}" stroke-width="0.8"/>')
-
-    # --- PANEL A: Stacked Bar (Duo WAR vs Rest of Team WAR, 2023-2026) ---
-    lx0, ly0, lw, lh = 56, 130, 278, 224
-    parts.append(f'<text x="24" y="106" font-size="12.2" font-weight="700" fill="{INK}">A. 삼성 팀 WAR 성장과 2인 의존도 하락</text>')
-
+    # (a) Samsung Team WAR Growth & Duo Share
+    ax1 = fig.add_subplot(gs[0])
+    clean_ax(ax1, "y")
     dep = data["dependence_trend"]
-    ymax = 62.0
-    def ay(v): return ly0 + lh - v / ymax * lh
+    yrs = [r["year"] for r in dep]
+    duo = np.array([r["duo_war"] for r in dep])
+    rest = np.array([r["tot_war"] - r["duo_war"] for r in dep])
 
-    for gv in [0, 15, 30, 45, 60]:
-        gy = ay(gv)
-        parts.append(f'<line x1="{lx0}" y1="{gy:.1f}" x2="{lx0+lw}" y2="{gy:.1f}" stroke="{GRID}" stroke-width="0.9"/>')
-        parts.append(f'<text x="{lx0-7}" y="{gy+3.5:.1f}" text-anchor="end" font-size="9.2" fill="{MUTED}">{gv}</text>')
-    parts.append(f'<text x="{lx0-4}" y="{ly0-8}" text-anchor="end" font-size="8.8" font-weight="700" fill="{MUTED}">팀 WAR</text>')
+    x = np.arange(len(yrs))
+    ax1.bar(x, duo, width=0.52, color=BRICK, alpha=0.88, label="원태인 + 구자욱", zorder=3)
+    ax1.bar(x, rest, width=0.52, bottom=duo, color=[LIGHT_GREY, LIGHT_GREY, LIGHT_GREY, BLUE], label="나머지 로스터", zorder=3)
 
-    bw = 42
     for i, r in enumerate(dep):
-        cx = lx0 + 36 + i * (lw - 72) / 3.0
-        rest_war = r["tot_war"] - r["duo_war"]
-        h_duo = r["duo_war"] / ymax * lh
-        h_rest = rest_war / ymax * lh
-        y_duo = ly0 + lh - h_duo
-        y_top = y_duo - h_rest
-        # Bottom segment: Won + Gu WAR (Crimson)
-        parts.append(f'<rect x="{cx-bw/2:.1f}" y="{y_duo:.1f}" width="{bw}" height="{h_duo:.1f}" fill="{CRIMSON}" rx="2"/>')
-        # Top segment: Rest of Roster WAR (Samsung Blue)
-        parts.append(f'<rect x="{cx-bw/2:.1f}" y="{y_top:.1f}" width="{bw}" height="{h_rest:.1f}" fill="{BLUE if i==3 else BLUE_SOFT}" rx="2"/>')
-        # Inside labels
-        parts.append(f'<text x="{cx:.1f}" y="{y_duo + h_duo/2 + 3.5:.1f}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">{r["duo_share_tot"]:.1f}%</text>')
-        parts.append(f'<text x="{cx:.1f}" y="{y_top - 16:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="{INK}">{r["tot_war"]:.1f}</text>')
-        parts.append(f'<text x="{cx:.1f}" y="{y_top - 5:.1f}" text-anchor="middle" font-size="8.2" fill="{MUTED}">({r["wins"]}승·{r["rank"]}위)</text>')
-        parts.append(f'<text x="{cx:.1f}" y="{ly0+lh+16}" text-anchor="middle" font-size="10" font-weight="{"700" if i==3 else "500"}" fill="{INK if i==3 else MUTED}">{r["year"]}</text>')
+        ax1.text(i, duo[i] / 2, f"{r['duo_share_tot']:.1f}%", ha="center", va="center", fontsize=8.4, fontweight="bold", color="#FFFFFF", zorder=4)
+        ax1.text(i, r["tot_war"] + 1.3, f"{r['tot_war']:.1f}\n({r['wins']}승·{r['rank']}위)",
+                 ha="center", va="bottom", fontsize=8.0, fontweight="bold" if i == 3 else "normal",
+                 color="#111827" if i == 3 else SLATE)
 
-    parts.append(f'<line x1="{lx0}" y1="{ly0+lh}" x2="{lx0+lw}" y2="{ly0+lh}" stroke="{RULE}" stroke-width="1"/>')
-    parts.append(f'<rect x="{lx0}" y="{ly0+lh+24}" width="10" height="10" fill="{CRIMSON}" rx="1.5"/>')
-    parts.append(f'<text x="{lx0+14}" y="{ly0+lh+32.5}" font-size="8.6" fill="{INK}">원태인+구자욱 비중 (31.3% → 17.5%)</text>')
-    parts.append(f'<rect x="{lx0+168}" y="{ly0+lh+24}" width="10" height="10" fill="{BLUE}" rx="1.5"/>')
-    parts.append(f'<text x="{lx0+182}" y="{ly0+lh+32.5}" font-size="8.6" fill="{INK}">나머지 로스터</text>')
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([str(y) for y in yrs])
+    ax1.set_ylim(0, 64)
+    ax1.set_yticks([0, 15, 30, 45, 60])
+    ax1.set_ylabel("팀 합산 WAR", fontsize=8.8, color=SLATE)
+    ax1.set_title("(a) 삼성 팀 WAR 성장과 2인 비중 하락", loc="left", fontsize=10.5, fontweight="bold", pad=10)
+    ax1.legend(frameon=False, loc="upper left", fontsize=8.3)
 
-    # Note pill in Panel A bottom
-    parts.append(f'<rect x="{lx0}" y="{ly0+lh+41}" width="{lw}" height="21" rx="4" fill="{SUBTLE_BG}"/>')
-    parts.append(f'<text x="{lx0+lw/2:.1f}" y="{ly0+lh+54.5}" text-anchor="middle" font-size="8.4" font-weight="700" fill="{NAVY}">원태인 제외 토종 투수 0.9→14.2 WAR · 야수 뎁스 –0.3→+4.6</text>')
-
-    # --- PANEL B: 10,000-Run Monte Carlo Forest Plot (5 Scenarios) ---
-    rx0, ry0, rw, rh = 476, 138, 260, 216
-    parts.append(f'<text x="364" y="106" font-size="12.2" font-weight="700" fill="{INK}">B. 2027 삼성 10,000회 몬테카를로 예상 승수 &amp; 5강 확률</text>')
+    # (b) 10,000-Run Monte Carlo Ridgeline Density Plot (Exact win_model + cutoff 73.5W)
+    ax2 = fig.add_subplot(gs[1])
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+    ax2.spines["left"].set_visible(False)
+    ax2.spines["bottom"].set_color("#94A3B8")
+    ax2.tick_params(axis="x", direction="out", length=3.5, width=0.8, colors="#4B5563")
+    ax2.tick_params(axis="y", length=0)
 
     mc = data["mc_2027"]
-    wmin3, wmax3 = 62.0, 91.0
-    def mx(v): return rx0 + (v - wmin3) / (wmax3 - wmin3) * rw
-
-    for gv in [65, 70, 75, 80, 85, 90]:
-        gx = mx(gv)
-        parts.append(f'<line x1="{gx:.1f}" y1="{ry0}" x2="{gx:.1f}" y2="{ry0+rh}" stroke="{GRID}" stroke-width="0.9"/>')
-        parts.append(f'<text x="{gx:.1f}" y="{ry0+rh+16}" text-anchor="middle" font-size="9" fill="{MUTED}">{gv}승</text>')
-
-    # 5th place playoff cutoff dashed vertical line (73.5W)
-    x_cut = mx(73.5)
-    parts.append(f'<line x1="{x_cut:.1f}" y1="{ry0-8}" x2="{x_cut:.1f}" y2="{ry0+rh}" stroke="{CRIMSON}" stroke-width="1.3" stroke-dasharray="4,3"/>')
-    parts.append(f'<text x="{x_cut:.1f}" y="{ry0-13}" text-anchor="middle" font-size="8.4" font-weight="700" fill="{CRIMSON}">5강 컷(73.5승)</text>')
-
-    short_labels = [
-        ("둘 다 이탈\n(무보강)", CRIMSON),
-        ("구자욱만 잔류\n(xWAR +4.6)", NAVY),
-        ("원태인만 잔류\n(xWAR +4.6)", NAVY),
-        ("이탈 + 분산대체\n(+7.8 WAR)", BLUE),
-        ("둘 다 잔류\n(기준선)", STONE),
+    # Order bottom-to-top from worst to best so progression climbs naturally upward
+    order_idx = [0, 2, 1, 3, 4]  # 동시이탈 -> 원태인만 -> 구자욱만 -> 이탈+분산대체 -> 동시잔류
+    row_labels = [
+        "둘 다 이탈\n(무보강)",
+        "원태인만 잔류\n(+4.6 xWAR)",
+        "구자욱만 잔류\n(+4.6 xWAR)",
+        "이탈 + 분산대체\n(+7.8 WAR)",
+        "둘 다 잔류\n(기준선)",
     ]
-    rh_mc = rh / len(mc)
-    for i, r in enumerate(mc):
-        yc = ry0 + i * rh_mc + rh_mc / 2
-        lbl, col = short_labels[i]
-        l1, l2 = lbl.split("\n")
-        parts.append(f'<text x="{rx0-8}" y="{yc-2:.1f}" text-anchor="end" font-size="9.2" font-weight="700" fill="{col if i in (0,3) else INK}">{esc(l1)}</text>')
-        parts.append(f'<text x="{rx0-8}" y="{yc+9.5:.1f}" text-anchor="end" font-size="7.8" fill="{MUTED}">{esc(l2)}</text>')
+    row_colors = [BRICK, NAVY, NAVY, BLUE, "#475569"]
 
-        x10, xm, x90 = mx(r["p10_w"]), mx(r["mean_w"]), mx(r["p90_w"])
-        parts.append(f'<line x1="{x10:.1f}" y1="{yc:.1f}" x2="{x90:.1f}" y2="{yc:.1f}" stroke="{col}" stroke-width="4.5" stroke-opacity="0.30" stroke-linecap="round"/>')
-        parts.append(f'<circle cx="{xm:.1f}" cy="{yc:.1f}" r="5.2" fill="{col}" stroke="#FFFFFF" stroke-width="1.2"/>')
-        parts.append(f'<text x="{xm:.1f}" y="{yc-10:.1f}" text-anchor="middle" font-size="9.0" font-weight="700" fill="{col if i in (0,3) else INK}">{r["mean_w"]:.1f}승</text>')
-        # Right-aligned PO probability pill
-        px_pill = rx0 + rw - 42
-        parts.append(f'<text x="{x90+5:.1f}" y="{yc+3.3:.1f}" text-anchor="start" font-size="8.4" font-weight="700" fill="{col}">5강 {r["po_prob"]:.0f}%</text>')
+    sigma = data["win_model"]["rmse"]  # 4.22W
+    cutoff = 73.5
+    xgrid = np.linspace(57, 94, 400)
+    scale = 9.0  # ridge vertical height scaling
 
-    parts.append(f'<line x1="{rx0}" y1="{ry0+rh}" x2="{rx0+rw}" y2="{ry0+rh}" stroke="{RULE}" stroke-width="1"/>')
-    parts.append(f'<rect x="364" y="{ry0+rh+26}" width="372" height="36" rx="4" fill="{SUBTLE_BG}" stroke="{RULE}" stroke-width="0.7"/>')
-    parts.append(f'<text x="372" y="{ry0+rh+40}" font-size="8.5" font-weight="700" fill="{NAVY}">분산 대체(+7.8 WAR): 이재현 풀타임(+1.8) · 김영웅 반등(+1.2)</text>')
-    parts.append(f'<text x="372" y="{ry0+rh+53}" font-size="8.4" fill="{MUTED}">라팍 면역 선발(+2.5) · 원정 고출루 외야(+2.3) → 78.7승 (5강 85.8%)</text>')
+    for row_i, (mc_i, lbl, col) in enumerate(zip(order_idx, row_labels, row_colors)):
+        r = mc[mc_i]
+        y_base = row_i * 1.15
+        pdf = norm.pdf(xgrid, loc=r["mean_w"], scale=sigma) * scale
 
-    parts.append(f'<line x1="24" y1="{H-24}" x2="{W-24}" y2="{H-24}" stroke="{GRID}" stroke-width="0.8"/>')
-    parts.append(f'<text x="24" y="{H-9}" font-size="8.4" fill="{LIGHT}">모형: 2023–2026 KBO 40개 팀-시즌 승수 회귀(R²=0.832, RMSE=4.22승) 기반 10,000회 시뮬레이션. 막대는 10–90% 신뢰구간 (KU-SDA).</text>')
-    render_svg_to_png("fig4_front_office_decision_and_2027_mc", svg_wrap(W, H, "".join(parts)), W, H)
+        # Baseline hairline
+        ax2.plot([58, 93], [y_base, y_base], color="#E2E8F0", lw=0.8, zorder=1)
+        # Shade < 73.5W (Miss Playoffs) in light grey, >= 73.5W (Make Playoffs) in scenario color
+        mask_out = xgrid <= cutoff
+        mask_in = xgrid >= cutoff
+        ax2.fill_between(xgrid[mask_out], y_base, y_base + pdf[mask_out], color="#E2E8F0", alpha=0.85, zorder=2)
+        ax2.fill_between(xgrid[mask_in], y_base, y_base + pdf[mask_in], color=col, alpha=0.35 if mc_i not in (0, 3) else 0.48, zorder=2)
+        ax2.plot(xgrid, y_base + pdf, color=col, lw=1.6, zorder=3)
+        # Mean win marker on baseline
+        ax2.scatter([r["mean_w"]], [y_base + 0.03], s=32, color=col, edgecolors="#FFFFFF", linewidths=0.8, zorder=5)
+
+        # Clean right-hand numeric summary
+        ax2.text(93.8, y_base + 0.28, f"{r['mean_w']:.1f}승  (5강 {r['po_prob']:.1f}%)",
+                 ha="left", va="center", fontsize=8.4,
+                 fontweight="bold" if mc_i in (0, 3, 4) else "normal", color=col)
+
+    # Playoff cutoff dashed line slicing cleanly through all 5 ridges
+    ax2.axvline(cutoff, color=BRICK, ls="--", lw=1.25, zorder=6)
+    ax2.text(cutoff - 0.5, 5.65, "5강 커트라인 (73.5승)", ha="right", va="bottom", fontsize=8.2, fontweight="bold", color=BRICK)
+
+    ax2.set_yticks([i * 1.15 + 0.25 for i in range(5)])
+    ax2.set_yticklabels(row_labels, fontsize=8.5)
+    for idx_lbl, lbl_obj in enumerate(ax2.get_yticklabels()):
+        if idx_lbl in (0, 3):
+            lbl_obj.set_fontweight("bold")
+            lbl_obj.set_color(BRICK if idx_lbl == 0 else BLUE)
+    ax2.set_xlim(58, 105.5)
+    ax2.set_xticks([60, 65, 70, 75, 80, 85, 90])
+    ax2.set_xticklabels([f"{w}승" for w in [60, 65, 70, 75, 80, 85, 90]])
+    ax2.set_ylim(-0.15, 5.95)
+    ax2.set_xlabel("2027 시뮬레이션 예상 승수 (색칠 영역 = 5강 진출 확률)", fontsize=8.6, color=SLATE)
+    ax2.set_title("(b) 2027 시나리오별 10,000회 몬테카를로 승수 분포", loc="left", fontsize=10.5, fontweight="bold", pad=10)
+
+    fig.suptitle("뎁스 버퍼와 2027년 1만 회 몬테카를로 시뮬레이션",
+                 x=0.06, y=1.045, ha="left", fontsize=13.4, fontweight="bold", color="#111827")
+    fig.text(0.06, 0.975, "원태인 제외 토종 투수 WAR(0.9→14.2)과 야수 뎁스(-0.3→+4.6) 성장 덕분에, 분산 대체(+7.8 WAR) 시 78.7승(5강 85.8%)까지 복원된다.",
+             ha="left", fontsize=9.0, color=SLATE)
+    fig.text(0.06, -0.025, "모형: 2023–2026 KBO 40개 팀-시즌 승수 회귀(R²=0.832, RMSE=4.22승). 분산 대체 = 이재현(+1.8)+김영웅(+1.2)+라팍 면역 선발(+2.5)+원정 외야(+2.3).",
+             ha="left", fontsize=7.9, color="#94A3B8")
+    save_fig(fig, "fig4_front_office_decision_and_2027_mc")
 
 
 if __name__ == "__main__":
@@ -543,4 +530,4 @@ if __name__ == "__main__":
     build_fig2()
     build_fig3()
     build_fig4()
-    print("All 4 Samsung FA valuation charts built successfully!")
+    print("All 4 authentic Matplotlib R&D charts generated!")
