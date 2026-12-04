@@ -1,0 +1,9 @@
+﻿player,role,year,surface_metric,expected_metric,babip,actual_war,skill_xwar_2026,proj_xwar_2027,key_process_1,key_process_2,grade_or_discipline
+원태인,SP,2023,"ERA 3.24 (7W-7L, 150.0IP)",xERA 3.84 / FIP 4.17,0.298,3.89,,,FF_v50=143.97km/h; iVB=10.97in,Edge=29.6%; Whiff=19.9%; CH_Whiff=31.9%; K%=16.1%; HR%=2.37%,Loc+=111.24; Pit+=111.86; Stuff+=106.54
+원태인,SP,2024,"ERA 3.66 (15W-6L, 159.2IP)",xERA 4.44 / FIP 4.62,0.274,5.22,,,FF_v50=143.58km/h; iVB=10.26in,Edge=34.4%; Whiff=20.1%; CH_Whiff=28.6%; K%=17.8%; HR%=2.54%,Loc+=111.06; Pit+=107.54; Stuff+=101.23
+원태인,SP,2025,"ERA 3.24 (12W-4L, 166.2IP)",xERA 4.19 / FIP 4.36,0.269,4.92,,,FF_v50=144.34km/h; iVB=9.42in,Edge=34.7%; Whiff=19.6%; CH_Whiff=29.8%; K%=16.0%; HR%=2.97%,Loc+=118.20; Pit+=116.33; Stuff+=104.27
+원태인,SP,2026,"ERA 4.52 (7W-9L, 145.1IP)",xERA 3.56 / FIP 3.46,0.347,3.36,4.31,4.61,FF_v50=144.93km/h; iVB=10.71in,Edge=36.5%; Whiff=21.0%; CH_Whiff=32.5%; K%=18.5%; HR%=0.95%,Loc+=111.67; Pit+=111.20; Stuff+=99.35
+구자욱,OF,2023,"wOBA 0.395 (AVG 0.336, OPS 0.901)",xwOBA 0.370 (EB BABIP 0.354),0.385,5.43,,,Chase=33.2%; BB%=10.2%,Whiff=21.5%; K%=15.6%; HR%=2.12%; ISO=0.159,G=119; PA=515
+구자욱,OF,2024,"wOBA 0.446 (AVG 0.343, OPS 1.044)",xwOBA 0.451 (EB BABIP 0.368),0.344,5.88,,,Chase=29.4%; BB%=9.7%,Whiff=17.9%; K%=12.9%; HR%=5.81%; ISO=0.284,G=129; PA=568
+구자욱,OF,2025,"wOBA 0.399 (AVG 0.319, OPS 0.918)",xwOBA 0.401 (EB BABIP 0.364),0.35,4.48,,,Chase=25.7%; BB%=11.8%,Whiff=17.7%; K%=14.7%; HR%=3.07%; ISO=0.197,G=142; PA=616
+구자욱,OF,2026,"wOBA 0.448 (AVG 0.371, OPS 1.039)",xwOBA 0.412 (EB BABIP 0.350),0.415,5.6,4.33,4.58,Chase=26.3%; BB%=13.3%,Whiff=21.3%; K%=14.3%; HR%=3.02%; ISO=0.210,G=114; PA=497

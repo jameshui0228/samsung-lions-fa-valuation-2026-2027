@@ -1,0 +1,17 @@
+﻿target_player,embedding_space,target_uniqueness_rank,target_3nn_dist,league_median_3nn,clone_rank,clone_name,clone_team,euclidean_dist
+구자욱,10D Batters (N=125),18,2.41,1.7,1,송성문,키움,2.06
+구자욱,10D Batters (N=125),18,2.41,1.7,2,로하스,KT,2.32
+구자욱,10D Batters (N=125),18,2.41,1.7,3,디아즈,삼성,2.85
+구자욱,10D Batters (N=125),18,2.41,1.7,4,오스틴,LG,2.87
+구자욱,10D Batters (N=125),18,2.41,1.7,5,안현민,KT,3.14
+구자욱,10D Batters (N=125),18,2.41,1.7,6,최형우,KIA,3.18
+구자욱,10D Batters (N=125),18,2.41,1.7,7,박건우,NC,3.34
+구자욱,10D Batters (N=125),18,2.41,1.7,8,소크라테스,KIA,3.4
+원태인,14D Starters (N=69),50,2.57,2.88,1,에르난데스,LG,2.44
+원태인,14D Starters (N=69),50,2.57,2.88,2,양현종,KIA,2.5
+원태인,14D Starters (N=69),50,2.57,2.88,3,윌커슨,롯데,2.78
+원태인,14D Starters (N=69),50,2.57,2.88,4,엘리아스,SSG,2.78
+원태인,14D Starters (N=69),50,2.57,2.88,5,최원태,삼성,2.87
+원태인,14D Starters (N=69),50,2.57,2.88,6,쿠에바스,KT,2.98
+원태인,14D Starters (N=69),50,2.57,2.88,7,레예스,삼성,2.99
+원태인,14D Starters (N=69),50,2.57,2.88,8,박세웅,롯데,3.08
