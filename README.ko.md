@@ -44,4 +44,5 @@ python3 scripts/portfolio_demo.py
 
 - **매거진 원고(Markdown)**: [magazine/KU_SDA_매거진_원고_삼성FA가치평가.md](magazine/KU_SDA_매거진_원고_삼성FA가치평가.md)
 - **인쇄용 5페이지 PDF 리포트**: [reports/KU_SDA_삼성FA가치평가_리포트.pdf](reports/KU_SDA_삼성FA가치평가_리포트.pdf)
-- **검증 JSON & 요약 CSV 4종**: [outputs/data/](outputs/data/)
+- **검증 JSON & 요약 CSV 4종**: [outputs/data/](outputs/data/) (`01_won_gu_yearly_xstats.csv`, `02_kbo_vector_embedding_clones.csv`, `03_abs_elevator_and_gu_spillover.csv`, `04_samsung_2027_montecarlo_scenarios.csv`)
+- **출처 및 라이선스**: KBO 3D 투구 트래킹(`slothman3878/kbo_playbyplay`, `CC-BY-4.0`) · Statiz(2023–2026, 비상업적 연구 목적) · 대표 사진(Wikimedia Commons, `CC BY-SA 4.0`) · 코드 및 원고 [MIT License](LICENSE)
